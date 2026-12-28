@@ -1,4 +1,4 @@
-# CutFlow v2.5 — Launch-Ready Barber Platform 43 Build
+# CutFlow v2.8
 
 CutFlow is a multi-tenant booking, client-management, payment and reporting platform for independent barbers. Barbers subscribe monthly, connect Stripe through a secure hosted setup, and receive their customer payments in their own connected Stripe account. CutFlow does not add an appointment transaction percentage; Stripe’s normal processing fees still apply.
 
@@ -26,7 +26,7 @@ CutFlow is a multi-tenant booking, client-management, payment and reporting plat
 
 ### Active payment model
 
-Stripe is the only payment provider currently shown in the production interface. Square and PayPal/Venmo code is retained for future activation but is intentionally hidden until those integrations are separately configured and verified.
+The current code supports Stripe and configured external Cash App and Venmo payment methods. Cash App and Venmo deposits use a unique booking code, payment-notice matching and a barber confirmation fallback. See CASHAPP_VENMO_START_HERE.md for setup and real payment tests. Provider readiness depends on configuration and verification; no additional CutFlow appointment percentage is added.
 
 ## Upgrade from v2.4.1
 
@@ -52,4 +52,4 @@ Barbers choose confirmation, reminder and new-booking preferences inside CutFlow
 | `/book/[slug]` | Customer booking flow |
 | `/manage/[token]` | Secure customer appointment portal |
 
-CutFlow intentionally does not include `package-lock.json`.
+Use the existing tracked lockfile for reproducible installs. Run `node --experimental-strip-types --test tests/external-payment-state.test.mjs` on Node 22 for payment regression tests. See PROJECT.md, DESIGN.md, COMPONENTS.md and QA.md for the pilot scope.
