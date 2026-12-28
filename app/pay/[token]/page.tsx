@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ExternalPaymentPage } from "@/components/payments/ExternalPaymentPage";
+import { externalDepositState } from "@/lib/payments/external-status";
 import { hashToken } from "@/lib/security/encryption";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
@@ -29,7 +30,7 @@ export default async function ExternalPaymentRoute({ params }: { params: Promise
     label={method.label}
     accountHandle={method.account_handle || ""}
     paymentUrl={method.payment_url || ""}
-    initiallyConfirmed={booking.payment_status !== "deposit_due" || booking.status === "confirmed"}
+    initialState={externalDepositState(booking.status, booking.payment_status)}
     serviceName={service?.name || "Appointment"}
     appointmentDate={booking.appointment_date || ""}
     appointmentTime={booking.appointment_time || ""}
