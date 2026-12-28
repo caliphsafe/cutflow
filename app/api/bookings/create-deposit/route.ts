@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateBookingWindow } from "@/lib/booking-time";
 import { demoBarber, products as demoProducts, services as demoServices } from "@/lib/demo-data";
-import { createProviderCheckout, getPaymentConnection } from "@/lib/payments";
+import { isDirectProvider, directMethodReady } from "@/lib/payments/direct-account";
 import { randomToken, hashToken } from "@/lib/security/encryption";
 import { appUrl } from "@/lib/stripe";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   let createdBookingId: string | null = null;
   try {
     const body = await request.json();
-    const { barberSlug, serviceId, selectedDate, selectedTime, customer, haircutRequest, productIds = [], paymentProvider = "stripe" } = body;
+    const { barberSlug, serviceId, selectedDate, selectedTime, customer, haircutRequest, productIds = [], paymentProvider } = body;
 
     if (!barberSlug || !serviceId || !selectedDate || !selectedTime || !customer?.name || !customer?.email || !customer?.phone) {
       return NextResponse.json({ error: "Complete the customer, service, date and time before checkout." }, { status: 400 });
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Choose a valid appointment date and time." }, { status: 400 });
     }
 
+    if (!isDirectProvider(paymentProvider)) return NextResponse.json({ error: "Choose Cash App or Venmo." }, { status: 400 });
     const admin = createAdminSupabaseClient();
     const code = bookingCode();
     const portalToken = randomToken();
@@ -35,11 +36,10 @@ export async function POST(request: Request) {
     let barber: Record<string, any> = {
       id: demoBarber.id,
       display_name: demoBarber.displayName,
-      stripe_account_id: null,
       timezone: "America/New_York",
       slug: demoBarber.slug,
       booking_deposit_cents: 1000,
-      primary_payment_provider: "stripe",
+      primary_payment_provider: null,
       owner_user_id: "demo",
       storefront_published: true,
     };
@@ -81,23 +81,18 @@ export async function POST(request: Request) {
     }
 
     if (!service) return NextResponse.json({ error: "Service not found." }, { status: 404 });
-    const depositCents = Math.max(0, Number(barber.booking_deposit_cents || 1000));
+    const configuredDeposit = Number(barber.booking_deposit_cents ?? 1000);
     const productTotalCents = selectedProducts.reduce((sum, item) => sum + item.priceCents, 0);
     const totalCents = service.priceCents + productTotalCents;
-    const balanceCents = Math.max(0, totalCents - depositCents);
-    let bookingId = code;
+    const depositCents = Math.min(totalCents, configuredDeposit);
+    if (!Number.isSafeInteger(depositCents) || depositCents <= 0) return NextResponse.json({ error: "This service requires a valid deposit. Contact the barber." }, { status: 400 });
+    const balanceCents = totalCents - depositCents;
 
-    const provider = String(paymentProvider || "stripe");
-    const externalProviders = ["cash_app", "venmo"];
-    if (provider !== "stripe" && !externalProviders.includes(provider)) return NextResponse.json({ error: "Choose an available payment method." }, { status: 400 });
+    const provider = paymentProvider;
 
     if (admin) {
-      const connection = provider === "stripe" ? await getPaymentConnection(barber.id, "stripe") : null;
-      if (provider === "stripe" && !connection?.charges_enabled) return NextResponse.json({ error: "Secure card checkout is not currently ready for this barber. Please contact the barber directly." }, { status: 400 });
-      const { data: externalMethod } = provider !== "stripe"
-        ? await admin.from("external_payment_methods").select("id,provider,label,account_handle,payment_url,enabled").eq("barber_id", barber.id).eq("provider", provider).eq("enabled", true).maybeSingle()
-        : { data: null };
-      if (provider !== "stripe" && !externalMethod) return NextResponse.json({ error: "That payment option is not currently available." }, { status: 400 });
+      const { data: externalMethod, error: methodError } = await admin.from("external_payment_methods").select("id,provider,label,account_handle,payment_url,enabled").eq("barber_id", barber.id).eq("provider", provider).eq("enabled", true).maybeSingle();
+      if (methodError || !externalMethod || !directMethodReady(externalMethod)) return NextResponse.json({ error: "That payment option is not currently available." }, { status: 400 });
 
       const { data: client, error: clientError } = await admin.from("clients").upsert({
         barber_id: barber.id,
@@ -126,7 +121,7 @@ export async function POST(request: Request) {
         duration_minutes: service.durationMinutes,
         status: "pending_deposit",
         payment_status: "deposit_due",
-        payment_provider: provider === "stripe" ? "stripe" : "external",
+        payment_provider: "external",
         service_total_cents: service.priceCents,
         product_total_cents: productTotalCents,
         total_cents: totalCents,
@@ -137,75 +132,31 @@ export async function POST(request: Request) {
         customer_name: customer.name,
         customer_email: customer.email.toLowerCase(),
         customer_phone: customer.phone,
-        deposit_expires_at: new Date(Date.now() + (provider === "stripe" ? 15 : 20) * 60000).toISOString(),
+        deposit_expires_at: new Date(Date.now() + 20 * 60000).toISOString(),
       }).select("id").single();
       if (bookingError) {
         if (bookingError.code === "23P01") return NextResponse.json({ error: "That time was just reserved by another client. Choose another opening." }, { status: 409 });
         throw bookingError;
       }
-      bookingId = booking.id;
       createdBookingId = booking.id;
 
-      await admin.from("customer_portal_tokens").insert({ booking_id: booking.id, token_hash: hashToken(portalToken) });
+      const { error: tokenError } = await admin.from("customer_portal_tokens").insert({ booking_id: booking.id, token_hash: hashToken(portalToken) });
+      if (tokenError) throw tokenError;
       if (selectedProducts.length) {
         const { error: reservationError } = await admin.from("product_reservations").insert(selectedProducts.map((product) => ({ booking_id: booking.id, product_id: product.id, quantity: 1, unit_price_cents: product.priceCents, status: "reserved" })));
         if (reservationError) throw new Error("A pickup product just sold out. Remove it or choose another product.");
       }
 
-      if (provider !== "stripe" && externalMethod) {
-        const { error: intentError } = await admin.from("external_payment_intents").insert({
-          barber_id: barber.id,
-          booking_id: booking.id,
-          payment_method_id: externalMethod.id,
-          provider,
-          booking_code: code,
-          amount_cents: depositCents,
-          manage_url: manageUrl,
-          status: "pending",
-          expires_at: new Date(Date.now() + 20 * 60000).toISOString(),
-        });
-        if (intentError) throw intentError;
-        return NextResponse.json({ url: `${appUrl()}/pay/${encodeURIComponent(portalToken)}`, provider, external: true });
-      }
-
-      const idempotencyKey = `${booking.id}-stripe-deposit`;
-      const { data: paymentSession, error: sessionError } = await admin.from("payment_sessions").insert({
-        barber_id: barber.id,
-        client_id: client.id,
-        booking_id: booking.id,
-        provider: "stripe",
-        purpose: "deposit",
-        amount_cents: depositCents,
-        status: "created",
-        idempotency_key: idempotencyKey,
-        expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
-        metadata: { manage_url: manageUrl, portal_token: portalToken, customer_email: customer.email, success_url: `${appUrl()}/booking/success?booking=${encodeURIComponent(code)}&provider=${provider}&portal_token=${encodeURIComponent(portalToken)}` },
-      }).select("id").single();
-      if (sessionError) throw sessionError;
-
-      if (!connection) throw new Error("Stripe is not connected.");
-      const result = await createProviderCheckout("stripe", connection, {
-        barberId: barber.id,
-        bookingId: booking.id,
-        paymentSessionId: paymentSession.id,
-        bookingCode: code,
-        barberName: barber.display_name,
-        barberSlug: barber.slug,
-        customerEmail: customer.email,
-        customerName: customer.name,
-        serviceName: service.name,
-        amountCents: depositCents,
-        purpose: "deposit",
-        portalToken,
-        successUrl: `${appUrl()}/booking/success?booking=${encodeURIComponent(code)}&provider=stripe&portal_token=${encodeURIComponent(portalToken)}&session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${appUrl()}/book/${encodeURIComponent(barber.slug)}?cancelled=1`,
+      const { error: intentError } = await admin.from("external_payment_intents").insert({
+        barber_id: barber.id, booking_id: booking.id, payment_method_id: externalMethod.id, provider,
+        booking_code: code, amount_cents: depositCents, manage_url: manageUrl, status: "pending",
+        expires_at: new Date(Date.now() + 20 * 60000).toISOString(),
       });
-      await admin.from("payment_sessions").update({ external_session_id: result.externalSessionId, external_order_id: result.externalOrderId || null, status: "pending" }).eq("id", paymentSession.id);
-      await admin.from("bookings").update({ external_payment_session_id: result.externalSessionId, stripe_checkout_session_id: result.externalSessionId }).eq("id", booking.id);
-      return NextResponse.json({ url: result.url, provider: "stripe" });
+      if (intentError) throw intentError;
+      return NextResponse.json({ url: `${appUrl()}/pay/${encodeURIComponent(portalToken)}`, provider, external: true });
     }
 
-    return NextResponse.json({ url: `${appUrl()}/booking/success?booking=${encodeURIComponent(code)}&demo=1&portal_token=${portalToken}`, demo: true });
+    return NextResponse.json({ error: "Live booking is unavailable in this preview." }, { status: 503 });
   } catch (error) {
     console.error("create-deposit", error);
     if (createdBookingId) {

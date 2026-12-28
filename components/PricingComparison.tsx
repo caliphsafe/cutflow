@@ -22,6 +22,6 @@ export function PricingComparison() {
       <article className="cutflow-result"><small>CUTFLOW COMPLETE</small><strong>${CUTFLOW_MONTHLY_PRICE_USD}</strong><p>per month, regardless of appointment sales</p></article>
       <article><small>DIFFERENCE</small><strong>{monthlyDifference >= 0 ? money(monthlyDifference) : `-${money(Math.abs(monthlyDifference))}`}</strong><p>{monthlyDifference >= 0 ? `${money(Math.max(0, annualDifference))} more over a year` : "The percentage example is lower at this sales level"}</p></article>
     </div>
-    <p className="calculator-disclaimer">This is an illustrative booking-commission comparison, not a quote for another company. Normal card-processing fees are separate and still apply.</p>
+    <p className="calculator-disclaimer">This is an illustrative booking-commission comparison, not a quote for another company. Payment provider fees may apply separately.</p>
   </div>;
 }

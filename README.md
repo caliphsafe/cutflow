@@ -1,55 +1,13 @@
-# CutFlow v2.5 — Launch-Ready Barber Platform 43 Build
+# CutFlow
 
-CutFlow is a multi-tenant booking, client-management, payment and reporting platform for independent barbers. Barbers subscribe monthly, connect Stripe through a secure hosted setup, and receive their customer payments in their own connected Stripe account. CutFlow does not add an appointment transaction percentage; Stripe’s normal processing fees still apply.
+Booking and business management for independent barbers. One monthly subscription, zero CutFlow commission on appointments. Clients pay the barber's own Cash App or Venmo business account directly. Payment provider fees may apply; CutFlow never holds appointment funds.
 
-## Current production experience
+## New appointment payment policy
+- Only enabled Cash App and Venmo accounts are offered for new online deposits and balances. Stripe remains for CutFlow subscriptions and handling previously initiated payments, historical records and refunds.
+- Deposit payment uses the unique booking code in the payment note. Forwarded notices are matched by the existing worker; barbers can verify unmatched receipts manually.
+- Balance payment opens the barber's direct account with a distinct booking note. The barber confirms actual receipt in Bookings. The balance is not marked paid from a link click.
+- Cash can be recorded at the shop when appropriate. Provider fees in reports are recorded amounts, not necessarily the provider's actual total fees.
+- Existing Stripe-only barbers must add at least one direct payment account before the transition.
 
-### Barber workspace
-
-- Guided registration, Google sign-in, email confirmation and password recovery
-- Step-by-step onboarding, page tutorials, tooltips and a launch checklist
-- Mobile-first dashboard for bookings, clients, services, products, media, payments and reports
-- Dashboard-managed barber portrait, logo, cover image, shop image, gallery, service images and product photos
-- Simple Stripe connection through a secure Stripe window
-- Focused Stripe setup popup on desktop, with status refresh when it closes
-- Business launch guide for storefront, services, hours, payments, plan and customer messages
-- Install CutFlow on supported phones as a Progressive Web App
-
-### Customer booking
-
-- Branded barber storefront using real uploaded photography
-- Clear services, prices, appointment lengths and available times
-- Returning-customer recognition and previous haircut-request reuse
-- Detailed haircut preferences and texture-aware product recommendations
-- Stripe deposit checkout using cards and eligible wallets
-- Private appointment portal for details, rescheduling, cancellation, balance payment, calendar download and receipt printing
-
-### Active payment model
-
-Stripe is the only payment provider currently shown in the production interface. Square and PayPal/Venmo code is retained for future activation but is intentionally hidden until those integrations are separately configured and verified.
-
-## Upgrade from v2.4.1
-
-Read `UPGRADE_V2_5.md`. This is a code-only update and does not require another Supabase migration.
-
-## Customer communication
-
-Barbers choose confirmation, reminder and new-booking preferences inside CutFlow. The private platform-owner delivery setup is documented in `OWNER_LAUNCH_SETUP.md` and is not exposed in the barber dashboard.
-
-## Main routes
-
-| Route | Purpose |
-| --- | --- |
-| `/` | CutFlow marketing and pricing |
-| `/signup` | Barber registration |
-| `/login` | Barber sign-in |
-| `/onboarding` | Guided business setup |
-| `/dashboard` | Business overview and readiness |
-| `/dashboard/connections` | Stripe connection and payout status |
-| `/dashboard/media` | Customer-facing image management |
-| `/dashboard/storefront` | Public-page content and publication |
-| `/b/[slug]` | Public barber storefront |
-| `/book/[slug]` | Customer booking flow |
-| `/manage/[token]` | Secure customer appointment portal |
-
-CutFlow intentionally does not include `package-lock.json`.
+## Release
+See QA.md and DIRECT_PAYMENTS_UPGRADE.md. Apply the balance ledger migration in a test database first. Do not release until historical payment sessions, direct payment setup, authenticated receipt matching and real test bookings have been reviewed. Subscription billing remains unchanged.

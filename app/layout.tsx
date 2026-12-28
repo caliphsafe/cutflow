@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CutFlow — Booking and business tools for barbers",
-  description: "Online booking, client profiles, direct Stripe payments, product pickup and organized business reporting for independent barbers.",
+  description: "Online booking, client profiles, direct Cash App and Venmo payments, product pickup and organized business reporting for independent barbers.",
   manifest: "/manifest.webmanifest",
   applicationName: "CutFlow",
   appleWebApp: {

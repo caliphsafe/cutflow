@@ -33,7 +33,7 @@ const platformFeatures = [
   [Repeat2, "Haircut memory", "Returning customers can reuse the last request and update only what changed."],
   [Settings, "Hours and policies", "Set weekly availability, notice windows, cancellation rules, rescheduling and blocked time."],
   [CreditCard, "Booking deposits", "Collect a clear deposit that is automatically credited toward the appointment total."],
-  [WalletCards, "Flexible customer payments", "Make Cash App and Venmo your primary booking-deposit options, with Stripe available for cards and wallets. CutFlow takes no booking commission."],
+  [WalletCards, "Direct customer payments", "Clients pay your Cash App or Venmo business account directly. CutFlow takes 0% of appointment payments."],
   [ReceiptText, "Customer appointment page", "Customers can review details, add the appointment to their calendar, reschedule, cancel and pay a balance."],
   [Mail, "Confirmations and reminders", "Send booking confirmations, appointment reminders and new-booking alerts without extra setup for the barber."],
   [PackageCheck, "Product pickup", "Recommend products by service and hair needs, reserve inventory and prepare pickup for the appointment."],
@@ -57,7 +57,7 @@ const plans = [{
     "Branded storefront and mobile booking",
     "Services, hours, deposits and booking policies",
     "Client profiles and haircut memory",
-    "Stripe plus barber-owned payment app options",
+    "Direct Cash App and Venmo payments",
     "Confirmations, reminders and appointment management",
     "Products, inventory and pickup recommendations",
     "Payments, reports and CSV exports",
@@ -68,8 +68,8 @@ const plans = [{
 
 const faqs = [
   ["Does CutFlow take a percentage of appointments?", "No. CutFlow charges the monthly software subscription and does not add a CutFlow commission to booking deposits, balances or product payments."],
-  ["Does Stripe still charge a payment fee?", "Yes. Stripe’s normal payment-processing fees still apply to card and wallet payments. Those are processor fees, not a CutFlow commission."],
-  ["Where does customer money go?", "Stripe payments go to the barber’s connected Stripe account. When a barber offers a direct payment app, the customer pays that barber’s own account. CutFlow does not route a percentage to itself."],
+  ["Are there payment provider fees?", "CutFlow takes 0% of appointment payments. Cash App and Venmo may charge their own business payment fees."],
+  ["Where does customer money go?", "Customers send payments directly to the barber’s Cash App or Venmo business account. CutFlow never holds or deducts money from appointment payments."],
   ["Can customers manage their appointment?", "Yes. Each confirmed booking includes a private appointment page for details, calendar access, rescheduling, cancellation, balance payment and receipts."],
   ["Do barbers need separate email or text accounts?", "No. CutFlow manages customer communication. Barbers simply choose which confirmations, reminders and alerts they want to use."],
   ["Is CutFlow available as a phone app?", "CutFlow can be added to the Home Screen on supported iPhone and Android devices for a full-screen app-style experience."],
@@ -85,7 +85,7 @@ export default function HomePage() {
         <h1>Your chair.<br/>Your clients.<br/><em>Your money.</em></h1>
         <p className="hero-lede">CutFlow brings your booking page, customer details, haircut requests, deposits, products and business reports into one mobile-first workspace—without taking a percentage of your appointments.</p>
         <div className="hero-actions"><Link className="button large" href="/signup">Try CutFlow free <ArrowRight size={18}/></Link><Link className="button large secondary" href="/b/marcus-studio">See the customer experience</Link></div>
-        <div className="proof-row"><span><Check size={14}/> $0 CutFlow booking commission</span><span><Check size={14}/> Stripe + direct payment apps</span><span><Check size={14}/> Built for mobile</span></div>
+        <div className="proof-row"><span><Check size={14}/> $0 CutFlow booking commission</span><span><Check size={14}/> Cash App and Venmo</span><span><Check size={14}/> Built for mobile</span></div>
       </div>
 
       <div className="hero-product">
@@ -111,7 +111,7 @@ export default function HomePage() {
 
     <section className="money-section section-block no-commission-section"><div><p className="eyebrow">FIXED SOFTWARE PRICE. ZERO CUTFLOW BOOKING COMMISSION.</p><h2>As your business grows, the CutFlow price stays predictable.</h2><p className="money-section-lede">Some booking and marketplace models charge a percentage of appointments or a commission for first-time customers they send. CutFlow’s Complete plan remains ${CUTFLOW_MONTHLY_PRICE_USD} per month. Any normal fees charged by the payment service the barber chooses still apply.</p></div><div className="money-comparison"><article><small>CUSTOMER PAYS</small><strong>$60</strong><p>Appointment total</p></article><span>→</span><article className="highlight"><small>CUTFLOW COMMISSION</small><strong>$0</strong><p>No CutFlow percentage is removed</p></article><span>+</span><article><small>CUTFLOW COMPLETE</small><strong>${CUTFLOW_MONTHLY_PRICE_USD}/mo</strong><p>One predictable software subscription</p></article></div></section>
 
-    <section className="section-block comparison-section"><div className="section-heading"><p className="eyebrow">SEE THE DIFFERENCE</p><div><h2>A percentage grows with every dollar you earn. CutFlow does not.</h2><p>Use the example below to compare the fixed CutFlow subscription with an illustrative booking commission. This does not include normal card-processing fees.</p></div></div><PricingComparison/><div className="new-client-example"><CircleDollarSign/><div><small>FIRST-VISIT COMMISSION EXAMPLE</small><h3>Ten new $50 appointments at a 30% commission would cost $150.</h3><p>CutFlow Complete remains ${CUTFLOW_MONTHLY_PRICE_USD} for the month and does not charge a new-client commission. Marketplace programs and terms vary, and some commission features are optional.</p></div></div></section>
+    <section className="section-block comparison-section"><div className="section-heading"><p className="eyebrow">SEE THE DIFFERENCE</p><div><h2>A percentage grows with every dollar you earn. CutFlow does not.</h2><p>Use the example below to compare the fixed CutFlow subscription with an illustrative booking commission. This does not include payment provider fees.</p></div></div><PricingComparison/><div className="new-client-example"><CircleDollarSign/><div><small>FIRST-VISIT COMMISSION EXAMPLE</small><h3>Ten new $50 appointments at a 30% commission would cost $150.</h3><p>CutFlow Complete remains ${CUTFLOW_MONTHLY_PRICE_USD} for the month and does not charge a new-client commission. Marketplace programs and terms vary, and some commission features are optional.</p></div></div></section>
 
     <section className="feature-story-section section-block"><div className="section-heading"><p className="eyebrow">BUILT AROUND THE CHAIR</p><div><h2>Spend less time managing details and more time serving clients.</h2></div></div><div className="feature-story-grid"><article><CalendarCheck2/><h3>Run the day</h3><p>See upcoming appointments, deposits, requests and remaining balances in one clear schedule.</p><Link href="/signup">Start booking <ArrowRight/></Link></article><article><UsersRound/><h3>Know the client</h3><p>Keep haircut history, preferences, texture, notes, visits and value connected to the customer profile.</p><Link href="/signup">Build client memory <ArrowRight/></Link></article><article><PackageCheck/><h3>Grow the ticket</h3><p>Suggest relevant products during booking, reserve inventory and prepare items for pickup at the appointment.</p><Link href="/signup">Add products <ArrowRight/></Link></article><article><BarChart3/><h3>Know the numbers</h3><p>Review gross sales, refunds, processing fees and net income with downloadable monthly, quarterly and yearly reports.</p><Link href="/signup">See the business <ArrowRight/></Link></article></div></section>
 
