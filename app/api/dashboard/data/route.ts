@@ -1,3 +1,4 @@
+import { directMethodReady } from "@/lib/payments/direct-account";
 import { NextResponse } from "next/server";
 import { bookings as demoBookings, customers as demoClients, demoBarber, products as demoProducts, services as demoServices, transactions as demoTransactions, availability as demoAvailability } from "@/lib/demo-data";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -9,9 +10,9 @@ const phoneDigits = (value: string) => String(value || "").replace(/\D/g, "");
 async function countEnabledExternalPaymentMethods(barberId: string) {
   const admin = createAdminSupabaseClient();
   if (!admin) return 0;
-  const { count, error } = await admin.from("external_payment_methods").select("id", { count: "exact", head: true }).eq("barber_id", barberId).eq("enabled", true);
+  const { data, error } = await admin.from("external_payment_methods").select("provider,account_handle,enabled").eq("barber_id", barberId).eq("enabled", true);
   if (error) throw error;
-  return Number(count || 0);
+  return (data || []).filter(directMethodReady).length;
 }
 
 function demoPayload(resource: string) {
@@ -61,10 +62,9 @@ async function readResource(resource: string) {
   }
 
   if (resource === "setup") {
-    const [{ count: servicesCount }, { count: availabilityCount }, { count: connectionsCount }, externalPaymentMethodsCount, { data: subscription }] = await Promise.all([
+    const [{ count: servicesCount }, { count: availabilityCount }, externalPaymentMethodsCount, { data: subscription }] = await Promise.all([
       supabase.from("services").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("active", true),
       supabase.from("availability_rules").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("active", true),
-      supabase.from("payment_connections").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("status", "connected").eq("charges_enabled", true),
       countEnabledExternalPaymentMethods(barber.id),
       supabase.from("subscriptions").select("status,trial_ends_at,current_period_end").eq("owner_user_id", barber.owner_user_id).maybeSingle(),
     ]);
@@ -75,7 +75,7 @@ async function readResource(resource: string) {
       media: Boolean(barber.profile_image_url || barber.logo_image_url),
       services: Number(servicesCount || 0) > 0,
       availability: Number(availabilityCount || 0) > 0,
-      payments: Number(connectionsCount || 0) > 0 || externalPaymentMethodsCount > 0,
+      payments: externalPaymentMethodsCount > 0,
       subscription: subscriptionReady,
     };
     return { data: { steps, ready: Object.values(steps).every(Boolean), published: Boolean(barber.storefront_published) }, demo: false };
@@ -95,6 +95,7 @@ async function readResource(resource: string) {
       email: barber.email,
       accent: barber.accent_color,
       stripeConnected: Boolean(barber.stripe_account_id),
+      directPaymentsReady: (await countEnabledExternalPaymentMethods(barber.id)) > 0,
       acceptingBookings: barber.accepting_bookings,
       timezone: barber.timezone,
       depositCents: barber.booking_deposit_cents,
@@ -268,17 +269,16 @@ export async function POST(request: Request) {
       let publish = item.storefrontPublished ?? barber.storefront_published;
       let setupCompletedAt = barber.setup_completed_at;
       if (publish) {
-        const [{ count: servicesCount }, { count: availabilityCount }, { count: connectionsCount }, externalPaymentMethodsCount, { data: subscription }] = await Promise.all([
+        const [{ count: servicesCount }, { count: availabilityCount }, externalPaymentMethodsCount, { data: subscription }] = await Promise.all([
           supabase.from("services").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("active", true),
           supabase.from("availability_rules").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("active", true),
-          supabase.from("payment_connections").select("id", { count: "exact", head: true }).eq("barber_id", barber.id).eq("status", "connected").eq("charges_enabled", true),
           countEnabledExternalPaymentMethods(barber.id),
           supabase.from("subscriptions").select("status,trial_ends_at,current_period_end").eq("owner_user_id", barber.owner_user_id).maybeSingle(),
         ]);
         const subscriptionStatus = subscription?.status || "";
         const subscriptionReady = subscriptionStatus === "active" || (subscriptionStatus === "trialing" && (!subscription?.trial_ends_at || new Date(subscription.trial_ends_at).getTime() > Date.now())) || (subscriptionStatus === "past_due" && Boolean(subscription?.current_period_end) && new Date(subscription!.current_period_end!).getTime() > Date.now());
-        if ((!barber.profile_image_url && !barber.logo_image_url) || !servicesCount || !availabilityCount || (!connectionsCount && !externalPaymentMethodsCount) || !subscriptionReady) {
-          return NextResponse.json({ error: "Add a barber portrait or brand logo, at least one service, weekly availability, a valid CutFlow plan or trial and one active payment method before publishing." }, { status: 400 });
+        if ((!barber.profile_image_url && !barber.logo_image_url) || !servicesCount || !availabilityCount || !externalPaymentMethodsCount || !subscriptionReady) {
+          return NextResponse.json({ error: "Add a barber portrait or brand logo, at least one service, weekly availability, a valid CutFlow plan or trial and one active Cash App or Venmo account before publishing." }, { status: 400 });
         }
         setupCompletedAt = setupCompletedAt || new Date().toISOString();
       }

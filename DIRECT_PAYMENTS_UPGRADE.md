@@ -1,0 +1,7 @@
+# Direct payment upgrade
+
+New appointment deposits and balances use Cash App or Venmo only. Stripe subscription billing and historical payment processing remain untouched. Existing Stripe-only storefronts must configure a direct payment method before release. Review outstanding legacy checkout sessions before switching; do not request duplicate payments.
+
+Balance confirmation: apply supabase/upgrade-v2.9-direct-balances.sql to an isolated test database. The migration adds a service-role-only RPC using a booking row lock and a single transaction to record the verified balance and update the booking. It does not delete existing records. Once verified, obtain approval for the production migration. The customer pays directly with the booking code suffixed by -BAL; the barber checks actual funds and confirms the balance. Automatic balance matching is not implemented. The existing deposit matching worker uses forwarded email; this still requires authentication, replay and atomicity review before relying on it for live bookings. Email arrival is not independent proof that funds settled.
+
+Tests: run the existing appointment fee guard, npm build, Node 22 unit tests, and real authorized payments. Test Cash App/Venmo links on iOS and Android, clipboard fallback, cancellation/expiration, unmatched receipt, duplicate/retried confirmations, old pending card sessions, manual balance and transaction history, no cross-barber writes, and subscription renewal. No production database migration or payment-provider test performed in this preview.

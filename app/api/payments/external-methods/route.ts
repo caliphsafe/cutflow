@@ -1,3 +1,4 @@
+import { directAccountHandle } from "@/lib/payments/direct-account";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedBarber } from "@/lib/auth/context";
@@ -43,9 +44,12 @@ export async function POST(request: Request) {
   const accountHandle = String(body.accountHandle || "").trim();
   const paymentUrl = String(body.paymentUrl || "").trim();
   const notificationEmail = String(body.notificationEmail || "").trim().toLowerCase();
-  if (!accountHandle) return NextResponse.json({ error: provider === "cash_app" ? "Add your $Cashtag." : "Add your Venmo Business Profile username." }, { status: 400 });
+  if (!directAccountHandle(provider, accountHandle)) return NextResponse.json({ error: provider === "cash_app" ? "Add your $Cashtag." : "Add your Venmo Business Profile username." }, { status: 400 });
   if (!notificationEmail || !/^\S+@\S+\.\S+$/.test(notificationEmail)) return NextResponse.json({ error: "Add the email address that receives your payment notices." }, { status: 400 });
-  if (paymentUrl && !/^https:\/\//i.test(paymentUrl)) return NextResponse.json({ error: "Payment links must start with https://" }, { status: 400 });
+  if (paymentUrl) {
+    try { const url = new URL(paymentUrl); const hosts = provider === "cash_app" ? ["cash.app"] : ["venmo.com", "www.venmo.com", "account.venmo.com"]; if (url.protocol !== "https:" || !hosts.includes(url.hostname) || url.username || url.password || url.port) throw new Error(); }
+    catch { return NextResponse.json({ error: "Use an official payment app link." }, { status: 400 }); }
+  }
 
   const admin = createAdminSupabaseClient();
   if (!admin) return NextResponse.json({ error: "Payment setup is unavailable." }, { status: 500 });
@@ -73,7 +77,8 @@ export async function DELETE(request: Request) {
   const provider = new URL(request.url).searchParams.get("provider") || "";
   const admin = createAdminSupabaseClient();
   if (!admin) return NextResponse.json({ error: "Payment setup is unavailable." }, { status: 500 });
-  const { error } = await admin.from("external_payment_methods").delete().eq("barber_id", ctx.barber.id).eq("provider", provider);
+  if (!allowed.has(provider as ExternalProvider)) return NextResponse.json({ error: "Choose Cash App or Venmo." }, { status: 400 });
+  const { error } = await admin.from("external_payment_methods").update({ enabled: false, updated_at: new Date().toISOString() }).eq("barber_id", ctx.barber.id).eq("provider", provider);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ deleted: true });
 }

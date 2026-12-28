@@ -2,7 +2,7 @@ import { demoBarber, products as demoProducts, services as demoServices } from "
 import type { Barber, PaymentOption, Product, Service } from "./types";
 import { createAdminSupabaseClient } from "./supabase/admin";
 import { createServerSupabaseClient } from "./supabase/server";
-import { paymentProviderDetails } from "./payments/config";
+import { directMethodReady } from "./payments/direct-account";
 
 export type PublicBarberData = { barber: Barber; services: Service[]; products: Product[]; demo: boolean };
 export type PublicBarberOptions = { ownerPreview?: boolean };
@@ -11,8 +11,8 @@ export async function getPublicBarber(slug: string, options: PublicBarberOptions
   const admin = createAdminSupabaseClient();
   const supabase = admin || await createServerSupabaseClient();
   if (!supabase) {
-    const demoPaymentOptions: PaymentOption[] = [{ provider: "stripe", label: "Card, Apple Pay or Cash App Pay", methods: ["Cards", "Apple Pay", "Google Pay", "Cash App Pay"] }];
-    return slug === demoBarber.slug ? { barber: { ...demoBarber, depositCents: 1000, primaryPaymentProvider: "stripe", paymentOptions: demoPaymentOptions }, services: demoServices, products: demoProducts, demo: true } : null;
+    const demoPaymentOptions: PaymentOption[] = [];
+    return slug === demoBarber.slug ? { barber: { ...demoBarber, depositCents: 1000, primaryPaymentProvider: null, paymentOptions: demoPaymentOptions }, services: demoServices, products: demoProducts, demo: true } : null;
   }
 
   let profileQuery = supabase
@@ -32,34 +32,26 @@ export async function getPublicBarber(slug: string, options: PublicBarberOptions
 
   if (!profile || (!options.ownerPreview && profile.storefront_published === false)) {
     if (slug === demoBarber.slug) {
-      return { barber: { ...demoBarber, depositCents: 1000, primaryPaymentProvider: "stripe", paymentOptions: [{ provider: "stripe", label: "Card, Apple Pay or Cash App Pay", methods: ["Cards", "Apple Pay", "Google Pay", "Cash App Pay"] }] }, services: demoServices, products: demoProducts, demo: true };
+      return { barber: { ...demoBarber, depositCents: 1000, primaryPaymentProvider: null, paymentOptions: [] }, services: demoServices, products: demoProducts, demo: true };
     }
     return null;
   }
 
-  const [{ data: serviceRows }, { data: productRows }, { data: connectionRows }, { data: externalRows }] = await Promise.all([
+  const [{ data: serviceRows }, { data: productRows }, { data: externalRows }] = await Promise.all([
     supabase.from("services").select("id,name,description,duration_minutes,price_cents,category,active,image_url").eq("barber_id", profile.id).eq("active", true).order("sort_order"),
     supabase.from("products").select("id,name,description,price_cents,inventory_quantity,texture_tags,service_tags,pickup_only,active,image_url").eq("barber_id", profile.id).eq("active", true).order("sort_order"),
-    admin
-      ? admin.from("payment_connections").select("provider,status,charges_enabled").eq("barber_id", profile.id).eq("status", "connected").eq("charges_enabled", true)
-      : Promise.resolve({ data: [] as Array<{ provider: string; status: string; charges_enabled: boolean }> }),
     admin
       ? admin.from("external_payment_methods").select("provider,label,account_handle,payment_url,enabled").eq("barber_id", profile.id).eq("enabled", true)
       : Promise.resolve({ data: [] as Array<{ provider: string; label: string; account_handle: string; payment_url: string; enabled: boolean }> }),
   ]);
 
   const paymentOptions: PaymentOption[] = [];
-  // Cash App and Venmo are intentionally shown first. Stripe remains available as an optional card/wallet checkout.
+  // Only barber-owned direct payment accounts are offered for new appointments.
   for (const providerName of ["cash_app", "venmo"] as const) {
     const row = (externalRows || []).find((item) => item.provider === providerName);
-    if (!row) continue;
+    if (!row || !directMethodReady(row)) continue;
     paymentOptions.push({ provider: providerName, label: row.label, methods: [providerName === "cash_app" ? "Open Cash App" : "Open Venmo"], accountHandle: row.account_handle || "", paymentUrl: row.payment_url || "", verification: "payment_email" });
   }
-  for (const row of connectionRows || []) {
-    if (row.provider !== "stripe") continue;
-    paymentOptions.push({ provider: "stripe", label: "Card / wallet", methods: paymentProviderDetails.stripe.customerMethods, verification: "processor" });
-  }
-
   const barber: Barber = {
     id: profile.id,
     slug: profile.slug,
@@ -75,7 +67,7 @@ export async function getPublicBarber(slug: string, options: PublicBarberOptions
     stripeConnected: Boolean(profile.stripe_account_id),
     acceptingBookings: profile.accepting_bookings,
     depositCents: profile.booking_deposit_cents,
-    primaryPaymentProvider: profile.primary_payment_provider,
+    primaryPaymentProvider: paymentOptions.length ? "external" : null,
     paymentOptions,
     profileImageUrl: profile.profile_image_url || "",
     coverImageUrl: profile.cover_image_url || "",

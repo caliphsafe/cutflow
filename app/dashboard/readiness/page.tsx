@@ -12,10 +12,10 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 
 const businessTools = [
   {
-    id: "stripe",
+    id: "payments",
     eyebrow: "CUSTOMER PAYMENTS",
     title: "Choose how customers pay",
-    copy: "Enable Cash App or Venmo for direct payments, or connect Stripe for card and wallet payments. Any active payment method is accepted for storefront readiness; CutFlow adds no booking commission.",
+    copy: "Add your Cash App or Venmo business account before publishing your storefront. Clients pay you directly.",
     href: "/dashboard/connections",
     action: "Open payment setup",
     icon: CreditCard,

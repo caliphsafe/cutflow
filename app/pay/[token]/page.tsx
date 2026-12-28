@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { directAccountLink, isDirectProvider } from "@/lib/payments/direct-account";
 import { ExternalPaymentPage } from "@/components/payments/ExternalPaymentPage";
 import { externalPaymentState } from "@/lib/payments/external-payment-state";
 import { hashToken } from "@/lib/security/encryption";
@@ -18,7 +19,9 @@ export default async function ExternalPaymentRoute({ params }: { params: Promise
   const barber = Array.isArray(booking.barber_profiles) ? booking.barber_profiles[0] : booking.barber_profiles;
   const service = Array.isArray(booking.services) ? booking.services[0] : booking.services;
   const method = Array.isArray(intent.external_payment_methods) ? intent.external_payment_methods[0] : intent.external_payment_methods;
-  if (!method) notFound();
+  if (!method || !isDirectProvider(method.provider)) notFound();
+  const link = directAccountLink(method.provider, method.account_handle || "", booking.deposit_cents);
+  if (!link) notFound();
   return <ExternalPaymentPage
     token={token}
     bookingCode={booking.booking_code}
@@ -29,7 +32,7 @@ export default async function ExternalPaymentRoute({ params }: { params: Promise
     provider={method.provider}
     label={method.label}
     accountHandle={method.account_handle || ""}
-    paymentUrl={method.payment_url || ""}
+    paymentUrl={link.url}
     initialState={externalPaymentState({ bookingStatus: booking.status, paymentStatus: booking.payment_status, bookingExpiresAt: booking.deposit_expires_at, intentStatus: intent.status, intentExpiresAt: intent.expires_at })}
     serviceName={service?.name || "Appointment"}
     appointmentDate={booking.appointment_date || ""}

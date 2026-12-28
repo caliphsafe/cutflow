@@ -125,9 +125,9 @@ export function BookingWizard({
   const selectedProductData = products.filter((product) => selectedProducts.includes(product.id) && productMatches(product, serviceId, request.texture));
   const productTotal = selectedProductData.reduce((sum, product) => sum + product.priceCents, 0);
   const total = (service?.priceCents || 0) + productTotal;
-  const deposit = barber.depositCents ?? 1000;
-  const paymentOptions = barber.paymentOptions ?? [{ provider: "stripe" as const, label: "Secure online payment", methods: ["Cards", "Apple Pay", "Google Pay", "Cash App Pay"], verification: "processor" as const }];
-  const [paymentProvider, setPaymentProvider] = useState<string>(paymentOptions[0]?.provider || "stripe");
+  const deposit = Math.min(total, barber.depositCents ?? 1000);
+  const paymentOptions = (barber.paymentOptions ?? []).filter(option => option.provider === "cash_app" || option.provider === "venmo");
+  const [paymentProvider, setPaymentProvider] = useState<string>(paymentOptions[0]?.provider || "");
   const smsEnabled = process.env.NEXT_PUBLIC_SMS_ENABLED === "true";
   const dueAtShop = Math.max(0, total - deposit);
 
@@ -229,7 +229,7 @@ export function BookingWizard({
   }
 
   async function submitBooking() {
-    if (preview || !barber.acceptingBookings || !paymentOptions.length || !service || !selectedDate || !selectedTime) return;
+    if (preview || !barber.acceptingBookings || !paymentOptions.some(option => option.provider === paymentProvider) || !service || !selectedDate || !selectedTime) return;
     setSubmitting(true);
     setError("");
 
@@ -404,7 +404,7 @@ export function BookingWizard({
                   {paymentOptions.map((option) => (
                     <button type="button" key={option.provider} className={paymentProvider === option.provider ? "payment-option selected" : "payment-option"} aria-pressed={paymentProvider === option.provider} onClick={() => setPaymentProvider(option.provider)}>
                       <span className="choice-check">{paymentProvider === option.provider && <Check size={14} />}</span>
-                      <div><b>{option.label}</b><small>{option.methods.join(" · ")}{option.verification === "payment_email" ? " · Automatic booking confirmation" : ""}</small></div>
+                      <div><b>{option.label}</b><small>Pay the barber directly</small></div>
                     </button>
                   ))}
                 </div>
@@ -423,7 +423,7 @@ export function BookingWizard({
             {step < 4 ? (
               <button className="button" disabled={!canContinue()} onClick={() => goToStep(Math.min(4, step + 1))}>{step === 1 ? "See available times" : step === 2 ? "Continue" : "Review appointment"} <ArrowRight size={17} /></button>
             ) : (
-              <button className="button deposit-button" disabled={submitting || preview || !paymentOptions.length} onClick={submitBooking}>{preview ? "Preview only · checkout disabled" : submitting ? "Preparing payment…" : paymentProvider === "cash_app" ? `Continue to Cash App · ${money(deposit)}` : paymentProvider === "venmo" ? `Continue to Venmo · ${money(deposit)}` : `${money(deposit)} deposit & confirm`} <ArrowRight size={17} /></button>
+              <button className="button deposit-button" disabled={submitting || preview || deposit <= 0 || !paymentOptions.some(option => option.provider === paymentProvider)} onClick={submitBooking}>{preview ? "Preview only" : submitting ? "Preparing payment…" : paymentProvider === "cash_app" ? `Pay ${money(deposit)} with Cash App` : paymentProvider === "venmo" ? `Pay ${money(deposit)} with Venmo` : "Choose payment method"} <ArrowRight size={17} /></button>
             )}
           </footer>
         </div>

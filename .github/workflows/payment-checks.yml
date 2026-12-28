@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/verify-no-appointment-fee.mjs
-      - run: node --experimental-strip-types --test tests/external-payment-state.test.mjs
+      - run: node --experimental-strip-types --test tests/*.test.mjs

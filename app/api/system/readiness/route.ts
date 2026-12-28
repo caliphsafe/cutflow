@@ -1,3 +1,4 @@
+import { directMethodReady } from "@/lib/payments/direct-account";
 import { NextResponse } from "next/server";
 import { getAuthenticatedBarber } from "@/lib/auth/context";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -9,7 +10,7 @@ export async function GET() {
   }
 
   const admin = createAdminSupabaseClient();
-  const [{ data: services }, { data: connections }, { data: externalPaymentMethods }] = admin
+  const [{ data: services }, { data: externalPaymentMethods }] = admin
     ? await Promise.all([
         admin
           .from("services")
@@ -18,18 +19,12 @@ export async function GET() {
           .eq("active", true)
           .limit(1),
         admin
-          .from("payment_connections")
-          .select("id")
-          .eq("barber_id", ctx.barber.id)
-          .eq("status", "connected")
-          .eq("charges_enabled", true),
-        admin
           .from("external_payment_methods")
-          .select("id")
+          .select("provider,account_handle,enabled")
           .eq("barber_id", ctx.barber.id)
           .eq("enabled", true),
       ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }];
 
   const profileReady = Boolean(
     ctx.barber.display_name && ctx.barber.shop_name && ctx.barber.slug,
@@ -42,7 +37,7 @@ export async function GET() {
   const hoursReady = Boolean(
     ctx.barber.availability || ctx.barber.weekly_availability,
   );
-  const paymentsReady = Boolean(connections?.length || externalPaymentMethods?.length);
+  const paymentsReady = Boolean(externalPaymentMethods?.some(directMethodReady));
   const subscriptionReady = ["active", "trialing"].includes(
     String(ctx.subscription?.status || ""),
   );
@@ -84,7 +79,7 @@ export async function GET() {
       id: "payments",
       label: "Customer payments",
       ready: paymentsReady,
-      note: "Enable Cash App or Venmo, or connect a card processor.",
+      note: "Enable your Cash App or Venmo business account.",
       href: "/dashboard/connections",
       action: "Review payments",
     },
