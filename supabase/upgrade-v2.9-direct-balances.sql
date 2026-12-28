@@ -30,4 +30,9 @@ end;
 $$;
 revoke all on function public.confirm_direct_balance(uuid,uuid,text,integer,integer) from public, anon, authenticated;
 grant execute on function public.confirm_direct_balance(uuid,uuid,text,integer,integer) to service_role;
+create or replace function public.direct_balance_recording_ready() returns boolean
+language sql stable security invoker set search_path = public
+as $ select true $;
+revoke all on function public.direct_balance_recording_ready() from public, anon, authenticated;
+grant execute on function public.direct_balance_recording_ready() to service_role;
 commit;

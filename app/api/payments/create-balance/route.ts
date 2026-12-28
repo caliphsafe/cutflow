@@ -16,6 +16,8 @@ export async function POST(request: Request) {
   if (!["confirmed", "checked_in", "completed"].includes(booking.status) || booking.payment_status !== "deposit_paid" || !Number.isSafeInteger(booking.balance_cents) || booking.balance_cents <= 0 || barber?.allow_online_balance_payment === false) return NextResponse.json({ error: "This appointment does not have a payable balance." }, { status: 409 });
   const admin = createAdminSupabaseClient();
   if (!admin) return NextResponse.json({ error: "Payment is unavailable." }, { status: 503 });
+  const { data: ready, error: readinessError } = await admin.rpc("direct_balance_recording_ready");
+  if (readinessError || ready !== true) return NextResponse.json({ error: "Online balance payments are not available yet. Contact your barber." }, { status: 503 });
   const { data: pending, error } = await admin.from("payment_sessions").select("id").eq("booking_id", booking.id).eq("purpose", "service_balance").in("status", ["created", "pending"]).limit(1);
   if (error || pending?.length) return NextResponse.json({ error: "Contact your barber to review an existing balance payment before paying again." }, { status: 409 });
   const method = data.directMethods.find(m => m.provider === provider);
