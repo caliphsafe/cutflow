@@ -1,7 +1,21 @@
-# Cutflow project standards
+# CutFlow / 43DOU development standards
 
-- Preserve booking, payment, authentication, dashboard, and install flows unless a task explicitly changes them.
-- Keep customer-facing copy plain, concise, and action-oriented. Do not use emojis, em dashes, slogans, or internal implementation terms in the product UI.
-- Use the approved Cutflow brand assets in `public/brand` and keep the lime accent restrained.
-- Prefer accessible semantic HTML, keyboard support, visible focus states, and reduced-motion behavior.
-- Run `npm run typecheck` and `npm run check` before shipping a production change.
+These mandatory standards govern all work in this repository unless explicitly overridden by the project owner. Read PROJECT.md, DESIGN.md, COMPONENTS.md and QA.md before changing code. Project-specific approved design exceptions take precedence over generic visual defaults; accessibility, data integrity and security remain release gates.
+
+## Operating rules
+- Preserve working booking, payment, authentication, dashboard, install, routes, APIs, state, database contracts, handlers, identifiers, permissions and integrations. Explicitly document any necessary functional changes; never weaken safeguards to simplify UI.
+- Inspect the existing repo and live or preview experience first. Inventory routes, shared components, user roles and critical journeys; identify root causes before editing.
+- For new projects and major redesigns, independently research the business, audience, competitors and high-quality references before coding. Use Refero Styles, CTA Gallery, Footer Design and Scrolltide where appropriate. Compare three structurally distinct directions when a new direction is needed; select and record primary/secondary references and concrete principles. Use licensed assets only. Preserve an approved direction during polish rather than restarting design.
+- Reuse shared components, tokens and existing dependencies; remove obsolete code and unused dependencies after verifying no regressions. Prefer targeted maintainable changes. No package-lock.json. No unnecessary services or dependencies.
+- Keep the approved brand assets in public/brand. Platform lime is restrained; customized barber storefronts use the barber's selected accent, per DESIGN.md.
+- Build mobile-first with independently considered desktop composition. Intentional headers, footers, navigation, CTAs and page structure; no generic repeated template layouts.
+- Use semantic HTML, accessible SVG icons, keyboard support, visible focus and reduced motion. No interface emojis, em dashes in customer-facing copy, placeholder claims, fake statistics or invented testimonials.
+- UX copy: literal, concise customer-facing words; one term per concept and each fact once per view unless required for usability. Delete text users can act without. No eyebrow labels, decorative slogans in functional UI, zero-padded numbering, artificial all-caps labels, or separator-joined words. One visible label per input; keep necessary inline errors and accessible contextual help. Buttons name the actual action.
+- UI: remove unnecessary counts, KPI tiles, timestamps, badges, share bars, borders and nested containers. Use whitespace, proximity, alignment and typography first. No decorative icons, colored left-border accents, excessive shadows, gradients or glows. No unnecessary glass or 3D; approved storefront glass is a deliberate exception. Use straight-line charts where applicable. Badges signal meaningful exceptions. Keep clickable rows accessible and nested actions distinct. No nested modals. Persist shareable filters in URLs where appropriate.
+- Respect existing SEO/AEO/GEO, metadata, structured data, canonical URLs, sitemap, robots and install manifest; use real business information only.
+- Use meaningful motion with reduced-motion fallback. Scroll Shaders are optional only for approved creative experiences, disabled by default for commerce/admin/productivity.
+- When authorized to implement an audit, fix shared issues first, then individual views, run QA, document evidence and unresolved issues. Do not stop at recommendations or ask for code already accessible. For missing repository access, give exact file paths and complete targeted diffs without placeholders.
+- Run npm run typecheck and npm run check before shipping production code. Verify GitHub commit, preview and production deployment status where authorized. Production deployment requires authorization; do not claim it occurred without evidence.
+
+## Definition of done
+Follow QA.md. Aim for 95/100 internal readiness with no critical blockers. No invented verification, weakened tests, or unverified compliance claims. Report changed files, actual tests, remaining issues and decisions made without explicit guidance.
