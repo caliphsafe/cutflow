@@ -1,14 +1,11 @@
 import Link from "next/link";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+type LogoProps = { compact?: boolean; theme?: "light" | "dark"; href?: string; className?: string };
+
+export function Logo({ compact = false, theme = "light", href = "/", className = "" }: LogoProps) {
   return (
-    <Link href="/" className="brand" aria-label="CutFlow home">
-      <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      {!compact && <b>CutFlow</b>}
+    <Link href={href} className={`brand cf-brand ${compact ? "cf-brand-compact" : ""} ${className}`} aria-label="Cutflow home">
+      <img src={`/brand/${compact ? "mark" : "primary"}-${theme}.svg`} alt="Cutflow" />
     </Link>
   );
 }

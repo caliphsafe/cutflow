@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { PwaRegistration } from "@/components/PwaRegistration";
 import "./globals.css";
+import "./cutflow-brand.css";
 
 export const metadata: Metadata = {
-  title: "CutFlow — Booking and business tools for barbers",
+  title: "Cutflow | The business behind the chair",
   description: "Online booking, client profiles, direct Stripe payments, product pickup and organized business reporting for independent barbers.",
   manifest: "/manifest.webmanifest",
-  applicationName: "CutFlow",
+  applicationName: "Cutflow",
   appleWebApp: {
     capable: true,
-    title: "CutFlow",
+    title: "Cutflow",
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -25,7 +26,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#111318",
+  themeColor: "#151915",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -35,3 +36,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+

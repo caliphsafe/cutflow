@@ -1,0 +1,17 @@
+/* Cutflow brand tokens v1.0 */
+/* Load Bricolage Grotesque and Inter separately in your application. */
+:root {
+  --cutflow-ink: #151915;
+  --cutflow-lime: #C4F044;
+  --cutflow-canvas: #F4F3EA;
+  --cutflow-white: #FFFFFF;
+  --cutflow-slate: #747C74;
+  --cutflow-font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --cutflow-font-ui: "Inter", system-ui, sans-serif;
+  --cutflow-text: var(--cutflow-ink);
+  --cutflow-surface: var(--cutflow-white);
+  --cutflow-action: var(--cutflow-ink);
+  --cutflow-action-text: var(--cutflow-white);
+  --cutflow-highlight: var(--cutflow-lime);
+  --cutflow-highlight-text: var(--cutflow-ink);
+}
