@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Eye } from "lucide-react";
@@ -6,6 +5,7 @@ import { BookingWizard } from "@/components/BookingWizard";
 import { StorefrontIdentity } from "@/components/StorefrontIdentity";
 import { getAuthenticatedBarber } from "@/lib/auth/context";
 import { getPublicBarber } from "@/lib/public-data";
+import { storefrontTheme } from "@/lib/storefront-theme";
 
 export default async function BarberStorefront({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string; service?: string }> }) {
   const { slug } = await params;
@@ -20,7 +20,7 @@ export default async function BarberStorefront({ params, searchParams }: { param
   const { barber, services, products } = data;
   const hasGallery = Boolean(barber.galleryImageUrls?.length);
 
-  return <main className="storefront-site booking-first-storefront" style={{ "--barber-accent": barber.accent } as CSSProperties}>
+  return <main className="storefront-site booking-first-storefront" style={storefrontTheme(barber.accent)}>
     {ownerPreview && <div className="storefront-preview-banner"><div><Eye/><span><b>Private storefront preview</b><small>Explore the booking experience. Checkout is disabled in this preview.</small></span></div><Link href="/dashboard/storefront">Back to editor</Link></div>}
     <nav className="storefront-nav" aria-label="Storefront">
       <a href="#booking" className="storefront-wordmark">{barber.logoImageUrl && <img src={barber.logoImageUrl} alt=""/>}<span>{barber.shopName}</span></a>

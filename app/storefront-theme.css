@@ -1,0 +1,350 @@
+/* Customer storefront theme layer. The barber accent is the only page highlight. */
+.booking-first-storefront,
+.standalone-booking,
+.preview-phone {
+  --accent: var(--barber-accent, #c4f044);
+  --accent-dark: var(--barber-accent, #c4f044);
+  --barber-accent: #c4f044;
+  --barber-accent-contrast: #151915;
+  --barber-accent-soft: rgba(196, 240, 68, .16);
+  --barber-accent-wash: rgba(196, 240, 68, .08);
+  --barber-accent-line: rgba(196, 240, 68, .38);
+}
+
+.booking-first-storefront {
+  color: #121615;
+  background:
+    radial-gradient(circle at 8% 0, var(--barber-accent-soft), transparent 31%),
+    radial-gradient(circle at 100% 17%, var(--barber-accent-wash), transparent 34%),
+    linear-gradient(145deg, #f6f8f6, #edf2ef 55%, #fafbf9);
+}
+
+.booking-first-storefront .storefront-nav {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  background: rgba(255, 255, 255, .66);
+  border-bottom-color: var(--barber-accent-line);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.booking-first-storefront .storefront-wordmark img {
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--barber-accent-soft);
+}
+
+.booking-first-storefront .storefront-nav .button,
+.booking-first-storefront .booking-engine .booking-actions .button:not(.secondary),
+.booking-first-storefront .preview-booking-services > .button {
+  border-color: var(--barber-accent);
+  color: var(--barber-accent-contrast);
+  background: var(--barber-accent);
+  box-shadow: 0 10px 24px var(--barber-accent-soft);
+}
+
+.booking-first-storefront .storefront-nav .button:hover,
+.booking-first-storefront .booking-engine .booking-actions .button:not(.secondary):hover,
+.booking-first-storefront .preview-booking-services > .button:hover {
+  filter: saturate(1.08) brightness(.97);
+  transform: translateY(-1px);
+}
+
+.booking-first-storefront .storefront-identity,
+.booking-first-storefront .booking-engine .booking-workspace,
+.booking-first-storefront .booking-engine .booking-summary,
+.booking-first-storefront .storefront-visit,
+.booking-first-storefront .storefront-gallery a {
+  border-color: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .6);
+  box-shadow: 0 20px 55px rgba(29, 40, 34, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+}
+
+.booking-first-storefront .storefront-identity {
+  border-top-color: var(--barber-accent);
+}
+
+.booking-first-storefront .storefront-identity-body {
+  border-top: 1px solid var(--barber-accent-wash);
+}
+
+.booking-first-storefront .storefront-avatar {
+  border: 2px solid var(--barber-accent-line);
+  box-shadow: 0 12px 25px var(--barber-accent-soft);
+}
+
+.storefront-identity-avatar-wrap {
+  position: relative;
+  flex: 0 0 76px;
+}
+
+.storefront-identity-avatar-wrap .storefront-avatar {
+  width: 76px;
+  height: 76px;
+}
+
+.storefront-logo-badge {
+  position: absolute;
+  right: -8px;
+  bottom: -7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, .94);
+  border-radius: 11px;
+  background: var(--barber-accent);
+  box-shadow: 0 8px 20px var(--barber-accent-soft);
+}
+
+.storefront-logo-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  background: var(--barber-accent-contrast);
+}
+
+.booking-first-storefront .storefront-booking-status {
+  color: var(--barber-accent-contrast);
+}
+
+.booking-first-storefront .booking-engine .booking-workspace {
+  background: rgba(255, 255, 255, .57);
+}
+
+.booking-first-storefront .booking-engine .service-choice,
+.booking-first-storefront .booking-engine .day-button,
+.booking-first-storefront .booking-engine .time-panel,
+.booking-first-storefront .booking-engine .payment-option,
+.booking-first-storefront .booking-engine .product-choice,
+.booking-first-storefront .booking-engine .recommendation-section {
+  border-color: var(--barber-accent-line);
+  background: rgba(255, 255, 255, .52);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.booking-first-storefront .booking-engine .service-choice.selected,
+.booking-first-storefront .booking-engine .day-button.selected,
+.booking-first-storefront .booking-engine .time-grid button.selected,
+.booking-first-storefront .booking-engine .payment-option.selected,
+.booking-first-storefront .booking-engine .product-choice.selected {
+  border-color: var(--barber-accent);
+  color: inherit;
+  background: var(--barber-accent-soft);
+  box-shadow: 0 0 0 1px var(--barber-accent), 0 12px 30px var(--barber-accent-wash);
+}
+
+.booking-first-storefront .booking-engine .day-button.selected {
+  color: var(--barber-accent-contrast);
+}
+
+.booking-first-storefront .booking-engine .choice-check,
+.booking-first-storefront .booking-engine .day-card-check,
+.booking-first-storefront .booking-engine .summary-deposit,
+.booking-first-storefront .booking-engine .deposit-explainer > svg,
+.booking-first-storefront .booking-engine .product-orb,
+.booking-first-storefront .booking-engine .payment-option.selected .choice-check {
+  border-color: var(--barber-accent);
+  color: var(--barber-accent-contrast);
+  background: var(--barber-accent);
+}
+
+.booking-first-storefront .booking-engine .service-choice.selected .choice-check,
+.booking-first-storefront .booking-engine .product-choice.selected .choice-check {
+  border-color: var(--barber-accent);
+  color: var(--barber-accent-contrast);
+  background: var(--barber-accent);
+}
+
+.booking-first-storefront .booking-engine .booking-summary,
+.booking-first-storefront .booking-engine .booking-actions {
+  background: rgba(255, 255, 255, .64);
+}
+
+.booking-first-storefront .booking-engine .booking-actions {
+  border-top-color: var(--barber-accent-wash);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+
+.booking-first-storefront .booking-engine .deposit-explainer {
+  border: 1px solid var(--barber-accent-line);
+  color: #161b18;
+  background: var(--barber-accent-soft);
+}
+
+.booking-first-storefront .booking-engine .deposit-explainer p,
+.booking-first-storefront .booking-engine .deposit-explainer small {
+  color: #4d584f;
+}
+
+.booking-first-storefront .booking-engine .opening-count {
+  color: var(--barber-accent-contrast);
+  background: var(--barber-accent-soft);
+}
+
+.booking-first-storefront .booking-engine button:focus-visible,
+.booking-first-storefront a:focus-visible,
+.booking-first-storefront .booking-preferences summary:focus-visible {
+  outline-color: var(--barber-accent);
+}
+
+.booking-first-storefront .storefront-work,
+.booking-first-storefront .storefront-visit,
+.booking-first-storefront .storefront-simple-footer {
+  border-top-color: var(--barber-accent-line);
+}
+
+.booking-first-storefront .storefront-work > header > a,
+.booking-first-storefront .storefront-contact a,
+.booking-first-storefront .storefront-simple-footer a {
+  color: var(--barber-accent-contrast);
+  text-decoration-color: var(--barber-accent);
+  text-decoration-thickness: 2px;
+}
+
+.standalone-booking {
+  background:
+    radial-gradient(circle at 100% 0, var(--barber-accent-soft), transparent 28%),
+    linear-gradient(145deg, #f6f8f6, #edf2ef);
+}
+
+.standalone-booking > header {
+  background: rgba(255, 255, 255, .66);
+  border-bottom-color: var(--barber-accent-line);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.standalone-booking > header > span {
+  color: var(--barber-accent-contrast);
+  background: var(--barber-accent-soft);
+}
+
+.preview-phone {
+  background:
+    radial-gradient(circle at 100% 0, var(--barber-accent-soft), transparent 35%),
+    #f3f6f2;
+}
+
+.preview-phone .storefront-identity-avatar-wrap {
+  flex-basis: 42px;
+}
+
+.preview-phone .storefront-identity-avatar-wrap .storefront-avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.preview-phone .storefront-logo-badge {
+  right: -6px;
+  bottom: -6px;
+  width: 25px;
+  height: 25px;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.preview-phone .preview-booking-services {
+  background: var(--barber-accent-wash);
+}
+
+.preview-phone .booking-service-list .service-choice.selected {
+  border-color: var(--barber-accent);
+  background: var(--barber-accent-soft);
+}
+
+/* Inline identity controls keep the editor aligned with the public experience. */
+.storefront-identity-media {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border-color: var(--barber-accent-line);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .72), var(--barber-accent-wash));
+}
+
+.storefront-identity-media-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.storefront-identity-media-heading > div {
+  display: grid;
+  gap: 3px;
+}
+
+.storefront-identity-media-heading small {
+  font-size: .47rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+.storefront-identity-media-heading b {
+  font-size: .78rem;
+}
+
+.storefront-identity-media-heading p {
+  max-width: 610px;
+  margin: 2px 0 0;
+  color: #687079;
+  font-size: .6rem;
+  line-height: 1.5;
+}
+
+.storefront-inline-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.storefront-inline-upload-grid .media-preview {
+  border-color: var(--barber-accent-line);
+  background: rgba(255, 255, 255, .58);
+}
+
+@media (max-width: 760px) {
+  .storefront-identity-avatar-wrap,
+  .storefront-identity-avatar-wrap .storefront-avatar {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .storefront-logo-badge {
+    right: -6px;
+    bottom: -6px;
+    width: 27px;
+    height: 27px;
+    padding: 3px;
+  }
+
+  .storefront-identity-media-heading {
+    flex-direction: column;
+  }
+
+  .storefront-identity-media-heading .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .storefront-inline-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-first-storefront .storefront-nav .button:hover,
+  .booking-first-storefront .booking-engine .booking-actions .button:not(.secondary):hover,
+  .booking-first-storefront .preview-booking-services > .button:hover {
+    transform: none;
+  }
+}

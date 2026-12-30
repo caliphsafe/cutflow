@@ -3,6 +3,7 @@ import { PwaRegistration } from "@/components/PwaRegistration";
 import "./globals.css";
 import "./cutflow-brand.css";
 import "./launch-audit.css";
+import "./storefront-theme.css";
 
 export const metadata: Metadata = {
   title: "Cutflow | The business behind the chair",

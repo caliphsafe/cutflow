@@ -4,12 +4,15 @@ import Link from "next/link";
 import { Check, Copy, ExternalLink, Eye, Images, LoaderCircle, Palette, Save, Smartphone, Store, UploadCloud } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { StorefrontIdentity } from "@/components/StorefrontIdentity";
+import { MediaUploader } from "@/components/MediaUploader";
 import { ServicePicker } from "@/components/ServicePicker";
 import type { Service } from "@/lib/types";
 import { SetupChecklist, type SetupStatus } from "@/components/SetupChecklist";
 import { HelpTip } from "@/components/HelpTip";
+import { storefrontTheme } from "@/lib/storefront-theme";
 
 type StorefrontForm = {
+  id: string;
   displayName: string;
   shopName: string;
   headline: string;
@@ -33,6 +36,7 @@ type StorefrontForm = {
 };
 
 const emptyForm: StorefrontForm = {
+  id: "",
   displayName: "",
   shopName: "",
   headline: "",
@@ -147,16 +151,19 @@ export default function StorefrontPage() {
           <label><span>Balance options</span><select value={`${data.allowOnlineBalancePayment}-${data.allowCashPayment}`} onChange={(event) => { const [online, cash] = event.target.value.split("-"); setData({ ...data, allowOnlineBalancePayment: online === "true", allowCashPayment: cash === "true" }); }}><option value="true-true">Online or cash</option><option value="true-false">Online only</option><option value="false-true">Cash at shop only</option></select></label>
         </div>
 
-        <div className="storefront-media-bridge">
-          <div>{data.profileImageUrl ? <img src={data.profileImageUrl} alt=""/> : <span><Images/></span>}<div><small>PHOTOS & MEDIA</small><b>{data.profileImageUrl || data.logoImageUrl ? "Storefront identity ready" : "Add a barber photo or brand logo"}</b><p>A barber photo or brand logo is required. Cover, shop and work gallery photos are optional.</p></div></div>
-          <Link className="button secondary" href="/dashboard/media"><Images/> Manage photos</Link>
+        <div className="storefront-media-bridge storefront-identity-media">
+          <div className="storefront-identity-media-heading"><div><small>BRAND YOUR BOOKING PAGE</small><b>Give customers a face and a mark to remember.</b><p>Use a barber profile image, a logo, or both. The profile leads the page and the logo appears in the booking header.</p></div><Link className="button secondary" href="/dashboard/media"><Images/> Manage all photos</Link></div>
+          <div className="storefront-inline-upload-grid">
+            <MediaUploader barberId={data.id} label="Barber profile image" help="A clear portrait or headshot shown on the public booking page. Square or vertical images work best." folder="profile" aspect="portrait" value={data.profileImageUrl} onChange={(profileImageUrl) => setData({ ...data, profileImageUrl })}/>
+            <MediaUploader barberId={data.id} label="Brand logo" help="A transparent or square logo used in the booking header and identity badge." folder="logo" aspect="square" value={data.logoImageUrl} onChange={(logoImageUrl) => setData({ ...data, logoImageUrl })}/>
+          </div>
         </div>
         <div className="share-url"><div><small>{data.storefrontPublished ? "LIVE SHAREABLE LINK" : "PRIVATE OWNER PREVIEW"}</small><b>{typeof window === "undefined" ? "cutflow.app" : window.location.host}{sharePath}</b>{!data.storefrontPublished && <em>Preview links require the barber to be signed in and cannot be shared with customers.</em>}</div><button onClick={copy}>{copied ? <Check/> : <Copy/>}{copied ? "Copied" : data.storefrontPublished ? "Copy" : "Copy preview"}</button></div>
       </article>
 
       <aside className="storefront-phone-preview">
         <header><div><Smartphone/><span><small>MOBILE PREVIEW</small><b>Customer page</b></span></div><Link href={previewPath} target="_blank"><Eye/> Open preview</Link></header>
-        <div className="preview-phone"><div className="phone-island"/><div className="preview-phone-nav"><b>{data.shopName || "Your studio"}</b><span>Book</span></div>
+        <div className="preview-phone" style={storefrontTheme(data.accent)}><div className="phone-island"/><div className="preview-phone-nav"><b>{data.shopName || "Your studio"}</b><span>Book</span></div>
           <StorefrontIdentity barber={data}/>
           <div className="preview-booking-services"><small>SERVICE · STEP 1 OF 4</small><h3>Book your appointment.</h3><ServicePicker services={services} selectedId={previewServiceId} onSelect={setPreviewServiceId}/><Link className="button" href={`${previewPath}${previewServiceId ? `&service=${encodeURIComponent(previewServiceId)}` : ""}`} target="_blank">See available times</Link></div>
           {data.galleryImageUrls.length > 0 && <div className="preview-work-gallery">{data.galleryImageUrls.slice(0, 3).map((url, index) => <img key={`${url}-${index}`} src={url} alt={`Work example ${index + 1}`} loading="lazy"/>)}</div>}
