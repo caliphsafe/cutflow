@@ -126,6 +126,7 @@
 }
 
 .booking-first-storefront .booking-engine .service-choice,
+.booking-first-storefront .booking-engine .day-card,
 .booking-first-storefront .booking-engine .day-button,
 .booking-first-storefront .booking-engine .time-panel,
 .booking-first-storefront .booking-engine .payment-option,
@@ -138,6 +139,7 @@
 }
 
 .booking-first-storefront .booking-engine .service-choice.selected,
+.booking-first-storefront .booking-engine .day-card.selected,
 .booking-first-storefront .booking-engine .day-button.selected,
 .booking-first-storefront .booking-engine .time-grid button.selected,
 .booking-first-storefront .booking-engine .payment-option.selected,
@@ -148,6 +150,7 @@
   box-shadow: 0 0 0 1px var(--barber-accent), 0 12px 30px var(--barber-accent-wash);
 }
 
+.booking-first-storefront .booking-engine .day-card.selected,
 .booking-first-storefront .booking-engine .day-button.selected {
   color: var(--barber-accent-contrast);
 }

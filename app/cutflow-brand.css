@@ -21,6 +21,10 @@
 .cf-marketing-header nav a, .cf-sign-in { color: rgba(255,255,255,.72); font-size: .78rem; font-weight: 650; text-decoration: none; }
 .cf-marketing-header nav a:hover, .cf-sign-in:hover { color: var(--cf-lime); }
 .cf-header-actions { display: flex; align-items: center; gap: 22px; }
+.cf-mobile-menu-button { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: var(--cf-white); background: rgba(255,255,255,.06); }
+.cf-mobile-menu-button:hover { color: var(--cf-ink); background: var(--cf-lime); }
+.cf-mobile-menu-button:focus-visible, .cf-mobile-navigation a:focus-visible { outline: 2px solid var(--cf-lime); outline-offset: 3px; }
+.cf-mobile-navigation { display: none; }
 
 .cf-action { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; padding: 13px 19px; border: 1px solid transparent; border-radius: 999px; font-size: .78rem; font-weight: 800; text-decoration: none; transition: transform .2s ease, background-color .2s ease, color .2s ease; }
 .cf-action:hover { transform: translateY(-2px); }
@@ -177,6 +181,12 @@
   .cf-header-actions { gap: 12px; }
   .cf-sign-in { display: none; }
   .cf-header-actions .cf-action { min-height: 40px; padding: 10px 15px; font-size: .68rem; }
+  .cf-mobile-menu-button { display: inline-flex; }
+  .cf-mobile-navigation { display: block; padding: 0 20px 16px; }
+  .cf-mobile-navigation[hidden] { display: none; }
+  .cf-mobile-navigation nav { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.12); }
+  .cf-mobile-navigation a { min-height: 44px; display: flex; align-items: center; color: rgba(255,255,255,.8); font-size: .82rem; font-weight: 700; text-decoration: none; }
+  .cf-mobile-navigation a:hover { color: var(--cf-lime); }
   .cf-hero { min-height: 0; padding: 68px 20px 62px; }
   .cf-hero-copy h1 { font-size: clamp(4rem, 17vw, 6.4rem); }
   .cf-hero-copy > p { font-size: .9rem; }

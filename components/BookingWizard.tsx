@@ -303,7 +303,7 @@ export function BookingWizard({
                 })}
               </div>
               {selectedDate ? (
-                <div className="time-panel">
+                <div className="time-panel" aria-busy={slotsLoading}>
                   <header><div className="selected-date-heading"><span className="selected-date-calendar"><small>{new Intl.DateTimeFormat("en-US", { month: "short" }).format(selectedDate)}</small><b>{selectedDate.getDate()}</b></span><span><b>{new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(selectedDate)}</b><small>{service?.durationMinutes || 45}-minute appointment</small></span></div><span className="opening-count">{slotsLoading ? "Checking availability…" : `${slots.length} ${slots.length === 1 ? "time" : "times"} available`}</span></header>
                   {slotsLoading ? (
                     <div className="empty-selection"><Clock3 size={24} /><p>Checking live availability…</p></div>
@@ -311,7 +311,7 @@ export function BookingWizard({
                     <div className="empty-selection" role="alert"><p>{availabilityError}</p><button type="button" className="button secondary" onClick={() => setAvailabilityAttempt((attempt) => attempt + 1)}>Try again</button></div>
                   ) : slots.length ? (
                     <div className="time-grid">
-                      {slots.map((time) => <button key={time} aria-pressed={selectedTime === time} className={selectedTime === time ? "selected" : ""} onClick={() => setSelectedTime(time)}>{humanTime(time)}</button>)}
+                      {slots.map((time) => <button type="button" key={time} aria-pressed={selectedTime === time} aria-label={`${humanTime(time)} available`} className={selectedTime === time ? "selected" : ""} onClick={() => setSelectedTime(time)}>{humanTime(time)}</button>)}
                     </div>
                   ) : (
                     <div className="empty-selection"><CalendarDays size={24} /><p>No openings remain on this date. Choose another day.</p></div>
@@ -414,7 +414,7 @@ export function BookingWizard({
                 <CreditCard size={20} />
                 <div><b>Pay {money(deposit)} now to reserve your chair.</b><p>Your deposit is deducted from the final appointment total. The remaining {money(dueAtShop)} is due to {barber.displayName} at the shop.</p></div>
               </div>
-              {error && <p className="form-error">{error}</p>}
+              {error && <p className="form-error" role="alert">{error}</p>}
             </div>
           )}
 
@@ -423,7 +423,7 @@ export function BookingWizard({
             {step < 4 ? (
               <button className="button" disabled={!canContinue()} onClick={() => goToStep(Math.min(4, step + 1))}>{step === 1 ? "See available times" : step === 2 ? "Continue" : "Review appointment"} <ArrowRight size={17} /></button>
             ) : (
-              <button className="button deposit-button" disabled={submitting || preview || !paymentOptions.length} onClick={submitBooking}>{preview ? "Preview only · checkout disabled" : submitting ? "Preparing payment…" : paymentProvider === "cash_app" ? `Continue to Cash App · ${money(deposit)}` : paymentProvider === "venmo" ? `Continue to Venmo · ${money(deposit)}` : `${money(deposit)} deposit & confirm`} <ArrowRight size={17} /></button>
+              <button className="button deposit-button" aria-busy={submitting} disabled={submitting || preview || !paymentOptions.length} onClick={submitBooking}>{preview ? "Preview only · checkout disabled" : submitting ? "Preparing payment…" : paymentProvider === "cash_app" ? `Continue to Cash App · ${money(deposit)}` : paymentProvider === "venmo" ? `Continue to Venmo · ${money(deposit)}` : `${money(deposit)} deposit & confirm`} <ArrowRight size={17} /></button>
             )}
           </footer>
         </div>

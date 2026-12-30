@@ -88,7 +88,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="dashboard-shell">
-      <aside id="cutflow-mobile-navigation" className={open ? "dashboard-sidebar open" : "dashboard-sidebar"} aria-hidden={!open && undefined}>
+      <aside id="cutflow-mobile-navigation" className={open ? "dashboard-sidebar open" : "dashboard-sidebar"} aria-label="Dashboard navigation" aria-hidden={!open && undefined}>
         <div className="sidebar-top">
           <Logo />
           <button className="icon-button sidebar-close" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
@@ -104,7 +104,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {links.map(([label, href, Icon]) => {
             const exact = href === "/dashboard";
             const active = exact ? pathname === href : pathname.startsWith(href);
-            return <Link key={href} href={href} className={active ? "active" : ""} onClick={() => setOpen(false)}><Icon size={18} strokeWidth={2.1} /><span>{label}</span></Link>;
+            return <Link key={href} href={href} className={active ? "active" : ""} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}><Icon size={18} strokeWidth={2.1} /><span>{label}</span></Link>;
           })}
         </nav>
 
