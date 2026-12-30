@@ -76,6 +76,13 @@
   box-shadow: 0 12px 25px var(--barber-accent-soft);
 }
 
+.booking-first-storefront .storefront-avatar.logo-only img,
+.booking-first-storefront .barber-portrait.logo-only img {
+  object-fit: contain;
+  padding: 9px;
+  background: #fff;
+}
+
 .storefront-identity-avatar-wrap {
   position: relative;
   flex: 0 0 76px;

@@ -430,7 +430,7 @@ export function BookingWizard({
 
         <aside className="booking-summary glass-card">
           <div className="summary-barber">
-            <span className={barber.profileImageUrl || barber.logoImageUrl ? "barber-portrait has-photo" : "barber-portrait"}>{barber.profileImageUrl || barber.logoImageUrl ? <img src={barber.profileImageUrl || barber.logoImageUrl} alt=""/> : barber.displayName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>
+            <span className={barber.profileImageUrl ? "barber-portrait has-photo" : barber.logoImageUrl ? "barber-portrait has-photo logo-only" : "barber-portrait"}>{barber.profileImageUrl || barber.logoImageUrl ? <img src={barber.profileImageUrl || barber.logoImageUrl} alt=""/> : barber.displayName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>
             <div><small>BOOKING WITH</small><b>{barber.displayName}</b><span>{barber.shopName}</span></div>
           </div>
           <div className="summary-line"><MapPin size={16} /><span>{barber.address}<br />{barber.city}</span></div>
