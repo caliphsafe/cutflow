@@ -6,6 +6,7 @@
   --accent-dark: var(--barber-accent, #c4f044);
   --barber-accent: #c4f044;
   --barber-accent-contrast: #151915;
+  --barber-accent-strong: #485509;
   --barber-accent-soft: rgba(196, 240, 68, .16);
   --barber-accent-wash: rgba(196, 240, 68, .08);
   --barber-accent-line: rgba(196, 240, 68, .38);
@@ -36,8 +37,8 @@
 }
 
 .booking-first-storefront .storefront-nav .button,
-.booking-first-storefront .booking-engine .booking-actions .button:not(.secondary),
-.booking-first-storefront .preview-booking-services > .button {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine .booking-actions .button:not(.secondary),
+.preview-phone .preview-booking-services > .button {
   border-color: var(--barber-accent);
   color: var(--barber-accent-contrast);
   background: var(--barber-accent);
@@ -117,64 +118,43 @@
   background: var(--barber-accent-contrast);
 }
 
-.booking-first-storefront .storefront-booking-status {
-  color: var(--barber-accent-contrast);
+.booking-first-storefront .storefront-booking-status,
+.preview-phone .storefront-booking-status {
+  color: var(--barber-accent-strong);
 }
 
 .booking-first-storefront .booking-engine .booking-workspace {
   background: rgba(255, 255, 255, .57);
 }
 
-.booking-first-storefront .booking-engine .service-choice,
-.booking-first-storefront .booking-engine .day-card,
-.booking-first-storefront .booking-engine .day-button,
-.booking-first-storefront .booking-engine .time-panel,
-.booking-first-storefront .booking-engine .payment-option,
-.booking-first-storefront .booking-engine .product-choice,
-.booking-first-storefront .booking-engine .recommendation-section {
-  border-color: var(--barber-accent-line);
+:is(.booking-first-storefront, .standalone-booking) .booking-engine :is(.service-choice, .day-card, .day-button, .time-panel, .payment-option, .product-choice, .recommendation-section) {
+  border-color: var(--barber-accent-line, var(--line));
   background: rgba(255, 255, 255, .52);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
 
-.booking-first-storefront .booking-engine .service-choice.selected,
-.booking-first-storefront .booking-engine .day-card.selected,
-.booking-first-storefront .booking-engine .day-button.selected,
-.booking-first-storefront .booking-engine .time-grid button.selected,
-.booking-first-storefront .booking-engine .payment-option.selected,
-.booking-first-storefront .booking-engine .product-choice.selected {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine :is(.service-choice.selected, .day-card.selected, .day-button.selected, .time-grid button.selected, .payment-option.selected, .product-choice.selected) {
   border-color: var(--barber-accent);
-  color: inherit;
+  color: #121615;
   background: var(--barber-accent-soft);
   box-shadow: 0 0 0 1px var(--barber-accent), 0 12px 30px var(--barber-accent-wash);
 }
 
-.booking-first-storefront .booking-engine .day-card.selected,
-.booking-first-storefront .booking-engine .day-button.selected {
-  color: var(--barber-accent-contrast);
-}
-
-.booking-first-storefront .booking-engine .choice-check,
-.booking-first-storefront .booking-engine .day-card-check,
-.booking-first-storefront .booking-engine .summary-deposit,
-.booking-first-storefront .booking-engine .deposit-explainer > svg,
-.booking-first-storefront .booking-engine .product-orb,
-.booking-first-storefront .booking-engine .payment-option.selected .choice-check {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine :is(.choice-check, .day-card-check, .summary-deposit, .deposit-explainer > svg, .product-orb, .payment-option.selected .choice-check),
+.preview-phone .service-choice.selected .choice-check {
   border-color: var(--barber-accent);
   color: var(--barber-accent-contrast);
   background: var(--barber-accent);
 }
 
-.booking-first-storefront .booking-engine .service-choice.selected .choice-check,
-.booking-first-storefront .booking-engine .product-choice.selected .choice-check {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine :is(.service-choice.selected, .product-choice.selected) .choice-check {
   border-color: var(--barber-accent);
   color: var(--barber-accent-contrast);
   background: var(--barber-accent);
 }
 
-.booking-first-storefront .booking-engine .booking-summary,
-.booking-first-storefront .booking-engine .booking-actions {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine :is(.booking-summary, .booking-actions) {
   background: rgba(255, 255, 255, .64);
 }
 
@@ -184,26 +164,25 @@
   backdrop-filter: blur(22px);
 }
 
-.booking-first-storefront .booking-engine .deposit-explainer {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine .deposit-explainer {
   border: 1px solid var(--barber-accent-line);
   color: #161b18;
   background: var(--barber-accent-soft);
 }
 
-.booking-first-storefront .booking-engine .deposit-explainer p,
-.booking-first-storefront .booking-engine .deposit-explainer small {
+:is(.booking-first-storefront, .standalone-booking) .booking-engine .deposit-explainer :is(p, small) {
   color: #4d584f;
 }
 
-.booking-first-storefront .booking-engine .opening-count {
-  color: var(--barber-accent-contrast);
+:is(.booking-first-storefront, .standalone-booking) .booking-engine .opening-count {
+  color: #121615;
   background: var(--barber-accent-soft);
 }
 
-.booking-first-storefront .booking-engine button:focus-visible,
-.booking-first-storefront a:focus-visible,
-.booking-first-storefront .booking-preferences summary:focus-visible {
-  outline-color: var(--barber-accent);
+:is(.booking-first-storefront, .standalone-booking) :is(button, a, input, select, textarea, summary):focus-visible,
+.preview-phone :is(button, a):focus-visible {
+  outline: 2px solid var(--barber-accent-strong);
+  outline-offset: 3px;
 }
 
 .booking-first-storefront .storefront-work,
@@ -215,7 +194,7 @@
 .booking-first-storefront .storefront-work > header > a,
 .booking-first-storefront .storefront-contact a,
 .booking-first-storefront .storefront-simple-footer a {
-  color: var(--barber-accent-contrast);
+  color: var(--barber-accent-strong);
   text-decoration-color: var(--barber-accent);
   text-decoration-thickness: 2px;
 }
@@ -234,8 +213,15 @@
 }
 
 .standalone-booking > header > span {
-  color: var(--barber-accent-contrast);
+  color: #121615;
   background: var(--barber-accent-soft);
+}
+
+/* Light glass uses dark ink; only a solid accent uses its paired foreground. */
+:is(.booking-first-storefront, .standalone-booking) .booking-engine .booking-actions .button.secondary {
+  border-color: var(--barber-accent-line);
+  background: rgba(255, 255, 255, .84);
+  color: #121615;
 }
 
 .preview-phone {
@@ -274,13 +260,17 @@
 /* Inline identity controls keep the editor aligned with the public experience. */
 .storefront-identity-media {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   gap: 18px;
+  margin-top: 22px;
   padding: 18px;
-  border-color: var(--barber-accent-line);
-  background: linear-gradient(145deg, rgba(255, 255, 255, .72), var(--barber-accent-wash));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .62);
 }
 
-.storefront-identity-media-heading {
+.storefront-identity-media > .storefront-identity-media-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -289,17 +279,14 @@
 
 .storefront-identity-media-heading > div {
   display: grid;
+  min-width: 0;
   gap: 3px;
 }
 
-.storefront-identity-media-heading small {
-  font-size: .47rem;
-  font-weight: 900;
-  letter-spacing: .1em;
-}
-
-.storefront-identity-media-heading b {
-  font-size: .78rem;
+.storefront-identity-media-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: -.025em;
 }
 
 .storefront-identity-media-heading p {
@@ -310,15 +297,43 @@
   line-height: 1.5;
 }
 
-.storefront-inline-upload-grid {
+.storefront-identity-media > .storefront-inline-upload-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 14px;
+  min-width: 0;
+}
+
+.storefront-inline-upload-grid > .media-uploader {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .storefront-inline-upload-grid .media-preview {
-  border-color: var(--barber-accent-line);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-color: var(--line);
   background: rgba(255, 255, 255, .58);
+}
+
+.storefront-inline-upload-grid .media-uploader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storefront-inline-upload-grid .media-uploader-actions button {
+  flex: 1 1 88px;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.storefront-inline-upload-grid .media-uploader.square .media-preview img {
+  object-fit: contain;
+  padding: 12px;
 }
 
 @media (max-width: 760px) {
@@ -337,7 +352,7 @@
     padding: 3px;
   }
 
-  .storefront-identity-media-heading {
+  .storefront-identity-media > .storefront-identity-media-heading {
     flex-direction: column;
   }
 
@@ -346,8 +361,12 @@
     justify-content: center;
   }
 
-  .storefront-inline-upload-grid {
-    grid-template-columns: 1fr;
+  .storefront-identity-media > .storefront-inline-upload-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .storefront-inline-upload-grid .media-preview {
+    max-height: 260px;
   }
 }
 
@@ -356,5 +375,12 @@
   .booking-first-storefront .booking-engine .booking-actions .button:not(.secondary):hover,
   .booking-first-storefront .preview-booking-services > .button:hover {
     transform: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .booking-first-storefront :is(.storefront-nav, .storefront-identity, .booking-workspace, .booking-summary, .booking-actions, .storefront-visit),
+  .standalone-booking :is(header, .booking-workspace, .booking-summary, .booking-actions) {
+    background: #fff;
   }
 }

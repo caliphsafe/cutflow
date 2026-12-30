@@ -7,7 +7,8 @@
     "build": "node scripts/verify-no-appointment-fee.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/verify-no-appointment-fee.mjs && npm run typecheck && next build",
+    "check": "node scripts/verify-no-appointment-fee.mjs && npm run verify:ui && npm run typecheck && next build",
+    "verify:ui": "node scripts/verify-ui-contracts.mjs",
     "verify:no-appointment-fee": "node scripts/verify-no-appointment-fee.mjs"
   },
   "dependencies": {

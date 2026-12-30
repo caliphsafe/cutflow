@@ -151,11 +151,11 @@ export default function StorefrontPage() {
           <label><span>Balance options</span><select value={`${data.allowOnlineBalancePayment}-${data.allowCashPayment}`} onChange={(event) => { const [online, cash] = event.target.value.split("-"); setData({ ...data, allowOnlineBalancePayment: online === "true", allowCashPayment: cash === "true" }); }}><option value="true-true">Online or cash</option><option value="true-false">Online only</option><option value="false-true">Cash at shop only</option></select></label>
         </div>
 
-        <div className="storefront-media-bridge storefront-identity-media">
-          <div className="storefront-identity-media-heading"><div><small>BRAND YOUR BOOKING PAGE</small><b>Give customers a face and a mark to remember.</b><p>Use a barber profile image, a logo, or both. The profile leads the page and the logo appears in the booking header.</p></div><Link className="button secondary" href="/dashboard/media"><Images/> Manage all photos</Link></div>
+        <div className="storefront-identity-media">
+          <div className="storefront-identity-media-heading"><div><h3>Brand images</h3><p>Use a profile image, a logo, or both.</p></div><Link className="button secondary" href="/dashboard/media"><Images/> Manage all photos</Link></div>
           <div className="storefront-inline-upload-grid">
-            <MediaUploader barberId={data.id} label="Barber profile image" help="A clear portrait or headshot shown on the public booking page. Square or vertical images work best." folder="profile" aspect="portrait" value={data.profileImageUrl} onChange={(profileImageUrl) => setData({ ...data, profileImageUrl })}/>
-            <MediaUploader barberId={data.id} label="Brand logo" help="A transparent or square logo used in the booking header and identity badge." folder="logo" aspect="square" value={data.logoImageUrl} onChange={(logoImageUrl) => setData({ ...data, logoImageUrl })}/>
+            <MediaUploader barberId={data.id} label="Barber profile image" help="A clear portrait or headshot shown on the public booking page. Square or vertical images work best." folder="profile" aspect="portrait" value={data.profileImageUrl} onChange={(profileImageUrl) => setData(current => ({ ...current, profileImageUrl }))}/>
+            <MediaUploader barberId={data.id} label="Brand logo" help="A transparent or square logo used in the booking header and identity badge." folder="logo" aspect="square" value={data.logoImageUrl} onChange={(logoImageUrl) => setData(current => ({ ...current, logoImageUrl }))}/>
           </div>
         </div>
         <div className="share-url"><div><small>{data.storefrontPublished ? "LIVE SHAREABLE LINK" : "PRIVATE OWNER PREVIEW"}</small><b>{typeof window === "undefined" ? "cutflow.app" : window.location.host}{sharePath}</b>{!data.storefrontPublished && <em>Preview links require the barber to be signed in and cannot be shared with customers.</em>}</div><button onClick={copy}>{copied ? <Check/> : <Copy/>}{copied ? "Copied" : data.storefrontPublished ? "Copy" : "Copy preview"}</button></div>

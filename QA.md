@@ -41,3 +41,8 @@ Weights: visual/brand 10; system consistency 10; buttons/CTAs 10; mobile 15; des
 - Exact test commands/results, failed/skipped/unavailable checks, score evidence, release recommendation.
 - Assumptions, deviations, decisions, remaining blockers and deployment status.
 - For repository edits, commit the authorized changes and verify the resulting preview/production deployment only as authorized. Never imply deployment, physical testing, real-user performance or WCAG certification without evidence.
+
+## Responsive regression gate
+- `npm run verify:ui` is included in `npm run check` and exercises solid accent foregrounds and light-surface accent derivatives across 4,096 sampled RGB values plus representative colors. It also validates required styles and the mobile uploader layout contract.
+- Run the preview-only synthetic responsive QA fixture across dashboard routes and representative viewports. Synthetic UI tests supplement, but never substitute for, authenticated production-data, real-device, accessibility and payment tests.
+- A fixed screen must be verified at both mobile and desktop widths before a visual audit finding is marked resolved. Record observed overflow and alignment failures and rerun the affected routes after correcting them.

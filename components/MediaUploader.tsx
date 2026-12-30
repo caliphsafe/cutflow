@@ -47,15 +47,15 @@ export function MediaUploader({ barberId, value = "", onChange, label, help, fol
 
   return <div className={`media-uploader ${aspect}`}>
     <div className="media-uploader-label"><b>{label}</b><HelpTip text={help}/></div>
-    <button type="button" className={value ? "media-preview has-image" : "media-preview"} onClick={() => input.current?.click()}>
-      {value ? <img src={value} alt=""/> : <span><ImagePlus/><b>Add image</b><small>JPG, PNG, WebP or AVIF · 8 MB max</small></span>}
+    <button type="button" className={value ? "media-preview has-image" : "media-preview"} onClick={() => input.current?.click()} disabled={uploading} aria-label={`${value ? "Replace" : "Upload"} ${label.toLowerCase()}`}>
+      {value ? <img src={value} alt=""/> : <span><ImagePlus/><b>Add image</b><small>JPG, PNG, WebP or AVIF, up to 8 MB</small></span>}
       {uploading && <i><LoaderCircle className="spin"/> Uploading…</i>}
     </button>
     <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => choose(event.target.files?.[0])}/>
     <div className="media-uploader-actions">
-      <button type="button" onClick={() => input.current?.click()} disabled={uploading}>{value ? <RefreshCcw/> : <UploadCloud/>}{value ? "Replace" : "Upload"}</button>
-      {value && <button type="button" className="danger" onClick={() => onChange("")} disabled={uploading}><Trash2/> Remove</button>}
+      <button type="button" onClick={() => input.current?.click()} disabled={uploading} aria-label={`${value ? "Replace" : "Upload"} ${label.toLowerCase()}`}>{value ? <RefreshCcw/> : <UploadCloud/>}{value ? "Replace" : "Upload"}</button>
+      {value && <button type="button" className="danger" onClick={() => onChange("")} disabled={uploading} aria-label={`Remove ${label.toLowerCase()}`}><Trash2/> Remove</button>}
     </div>
-    {error && <small className="media-error">{error}</small>}
+    {error && <small className="media-error" role="alert">{error}</small>}
   </div>;
 }

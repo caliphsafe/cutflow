@@ -1,2 +1,2 @@
 import { BookingPoliciesForm } from "@/components/BookingPoliciesForm";
-export default function PoliciesPage(){return <div className="dashboard-page policies-page"><header className="page-header"><div><p className="eyebrow">BOOKING EXPERIENCE</p><h1>Policies and messages</h1><p>Choose booking rules, time off, confirmations, reminders and new-booking alerts.</p></div></header><BookingPoliciesForm/></div>}
+export default function PoliciesPage(){return <div className="dashboard-page policies-page"><header className="page-header"><div><h1>Booking policies</h1><p>Set booking rules, blocked time and customer messages.</p></div></header><BookingPoliciesForm/></div>}

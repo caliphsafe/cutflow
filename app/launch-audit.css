@@ -1,5 +1,279 @@
 /* Launch audit fixes for shared dashboard surfaces. */
 
+/* One dashboard rhythm. Page sections use a single gap instead of each page
+   independently stacking margins, and the default card inset is low-specificity
+   so intentional edge-to-edge lists and tables do not gain extra padding. */
+.dashboard-shell {
+  --dashboard-gap: 20px;
+  --dashboard-card-inset: 24px;
+  --dashboard-heading-gap: 16px;
+}
+
+.dashboard-main {
+  min-width: 0;
+}
+
+.dashboard-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--dashboard-gap);
+}
+
+.dashboard-page > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+:where(.dashboard-page) :where(.dashboard-card) {
+  padding: var(--dashboard-card-inset);
+}
+
+.dashboard-page .page-header {
+  align-items: flex-start;
+  gap: var(--dashboard-heading-gap);
+  margin-bottom: 0;
+}
+
+.dashboard-page .page-header > div:first-child {
+  min-width: 0;
+}
+
+.dashboard-page .page-header h1 {
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .page-header > div:first-child > p:not(.eyebrow) {
+  max-width: 64ch;
+  line-height: 1.55;
+}
+
+.dashboard-page .page-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dashboard-page .page-actions > * {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.dashboard-card > header {
+  gap: 12px;
+}
+
+.dashboard-card > header > *,
+.dashboard-page .form-grid > *,
+.dashboard-page .form-grid label,
+.dashboard-page .form-grid input,
+.dashboard-page .form-grid select,
+.dashboard-page .form-grid textarea,
+.dashboard-page :is(.money-input, .suffix-input, .slug-field, .color-field, .search-field, .select-field) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dashboard-page .form-grid label > small,
+.settings-provider-note,
+.muted-copy {
+  display: block;
+  margin-top: 6px;
+  color: #5e6670;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+.dashboard-page input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.dashboard-page select,
+.dashboard-page textarea {
+  font-size: max(16px, .84rem);
+}
+
+.dashboard-page input:is([type="checkbox"], [type="radio"]) {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  accent-color: #161a17;
+}
+
+.dashboard-page :is(.client-table, .transaction-table, .product-admin-card) {
+  padding: 0;
+}
+
+.dashboard-page :is(.metric-grid, .overview-grid, .lower-overview-grid, .bookings-workspace, .client-detail-grid, .report-summary, .report-breakdown-grid, .settings-layout, .settings-sections, .storefront-editor-layout, .product-admin-grid, .service-admin-list, .media-grid, .gallery-admin-grid, .readiness-setup-grid) {
+  gap: var(--dashboard-gap);
+}
+
+.dashboard-page :is(.metric-grid, .overview-grid, .lower-overview-grid, .bookings-workspace, .client-detail-grid, .report-summary, .report-breakdown-grid, .settings-layout, .storefront-editor-layout, .product-admin-grid, .service-admin-list, .media-grid, .gallery-admin-grid, .readiness-setup-grid) > * {
+  min-width: 0;
+}
+
+.dashboard-page .loading-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 108px;
+  padding: var(--dashboard-card-inset);
+  color: #5e6670;
+}
+
+.dashboard-page .empty-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  color: #5e6670;
+}
+
+.dashboard-page .empty-row > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.dashboard-page .empty-row b {
+  color: var(--ink);
+}
+
+.dashboard-page .empty-row small {
+  line-height: 1.45;
+}
+
+.dashboard-page .inline-notice {
+  padding: 14px 16px;
+  border-radius: 12px;
+  color: #252b27;
+  background: #fff;
+  line-height: 1.5;
+}
+
+.dashboard-page .inline-notice.success { color: #17643f; background: #e7f6ee; }
+.dashboard-page .inline-notice.error { color: #9f2d2b; background: #fff0ef; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.spin { animation: cutflow-spin .9s linear infinite; }
+@keyframes cutflow-spin { to { transform: rotate(360deg); } }
+
+/* Booking policies previously had markup with no matching layout styles. */
+.policy-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: start;
+  gap: var(--dashboard-gap);
+}
+
+.policy-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: var(--dashboard-card-inset);
+  min-width: 0;
+}
+
+.policy-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.policy-card > header > span {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 13px;
+  color: #161a17;
+  background: #e9eee7;
+}
+
+.policy-card > header > span svg { width: 21px; height: 21px; }
+.policy-card > header h2 { margin: 0; }
+.policy-card > header p { margin: 5px 0 0; color: #5e6670; font-size: .8rem; line-height: 1.5; }
+.policy-card > .form-grid { gap: 16px; }
+.policy-card > .button { justify-self: start; }
+
+.settings-toggle-list {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.settings-toggle-list > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  grid-template-areas: "description control";
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.settings-toggle-list > label:last-child { border-bottom: 0; }
+.settings-toggle-list > label > input { grid-area: control; margin: 0; justify-self: end; }
+.settings-toggle-list > label > span { grid-area: description; margin: 0; display: grid; gap: 4px; }
+.settings-toggle-list > label b { color: var(--ink); font-size: .84rem; line-height: 1.4; }
+.settings-toggle-list > label small { color: #5e6670; font-size: .73rem; font-weight: 500; line-height: 1.45; }
+
+.blocked-list { display: grid; gap: 8px; min-width: 0; }
+.blocked-list > p { margin: 0; padding: 14px; border-radius: 12px; background: #f1f3f2; color: #5e6670; font-size: .8rem; }
+.blocked-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 12px; background: #f1f3f2; }
+.blocked-list > div > div { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.blocked-list > div span { color: #5e6670; font-size: .73rem; line-height: 1.45; }
+.blocked-list .icon-button { flex: 0 0 44px; color: var(--danger); }
+
+.policy-card .communication-groups { margin: 0; gap: 16px; }
+.policy-card .communication-group { padding: 16px; min-width: 0; background: rgba(255,255,255,.58); }
+.policy-card .communication-group > header { align-items: center; }
+.policy-card .communication-group > header > svg { color: var(--ink); background: #e9eee7; }
+.policy-card .communication-group > header b { font-size: .9rem; }
+.policy-card .communication-group > header small { font-size: .7rem; color: #5e6670; }
+.policy-card .communication-group .settings-toggle-list label { background: transparent; }
+.policy-card .communication-group.unavailable { opacity: 1; }
+.policy-card .communication-group.unavailable .settings-toggle-list { color: #636b65; }
+
+.sticky-save-bar {
+  position: sticky;
+  z-index: 25;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px var(--dashboard-card-inset);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fafbf9;
+  box-shadow: 0 8px 28px rgba(17,19,24,.12);
+}
+
+.sticky-save-bar > span { flex: 1 1 220px; color: #5e6670; font-size: .8rem; line-height: 1.45; }
+.sticky-save-bar > span:empty { display: none; }
+.sticky-save-bar .button { flex-shrink: 0; }
+
+.dashboard-page .media-uploader { min-width: 0; }
+.dashboard-page .media-uploader-label { align-items: center; gap: 6px; line-height: 1.4; }
+.dashboard-page .media-uploader-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dashboard-page .media-uploader-actions button { min-height: 44px; flex: 1 1 88px; justify-content: center; }
+.dashboard-page .media-preview > span { padding: 14px; }
+.dashboard-page .media-preview > span small { text-align: center; line-height: 1.4; }
+
 .button:focus-visible,
 .icon-button:focus-visible,
 .text-button:focus-visible,
@@ -24,7 +298,7 @@ textarea:focus-visible {
 .sidebar-bottom button {
   display: flex;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
   padding: 10px 11px;
@@ -99,9 +373,40 @@ textarea:focus-visible {
   .sidebar-bottom {
     gap: 2px;
   }
+
+  .policy-layout { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-page .page-header { flex-wrap: wrap; }
+}
+
+@media (min-width: 981px) and (max-width: 1230px) {
+  .dashboard-page .policy-layout,
+  .dashboard-page .storefront-editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-page .storefront-phone-preview { position: static; }
 }
 
 @media (max-width: 760px) {
+  .dashboard-shell { --dashboard-gap: 16px; --dashboard-card-inset: 18px; --dashboard-heading-gap: 14px; }
+  .dashboard-page { padding: 18px max(14px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .dashboard-page .page-header h1 { font-size: clamp(1.85rem, 8.5vw, 2.55rem); }
+  .dashboard-page .page-header > .button { width: 100%; }
+  .dashboard-page .page-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .dashboard-page .page-actions > * { width: 100%; padding-inline: 10px; }
+  .dashboard-page .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dashboard-page .metric-card { min-height: 116px; padding: 14px; }
+  .dashboard-page .metric-card p { max-width: 100%; overflow-wrap: anywhere; }
+  .dashboard-page .metric-card .metric-icon { position: static; width: 30px; height: 30px; margin-bottom: 6px; }
+  .dashboard-page .metric-card strong { margin: 12px 0 4px; font-size: clamp(1.35rem, 6vw, 1.8rem); }
+  .dashboard-page .metric-card small { overflow-wrap: anywhere; line-height: 1.35; }
+  .dashboard-page .policy-card { gap: 18px; }
+  .policy-card .communication-groups { grid-template-columns: minmax(0, 1fr); }
+  .policy-card > .button { justify-self: stretch; }
+  .sticky-save-bar { position: static; padding: 12px; }
+  .sticky-save-bar .button { width: 100%; }
+  .dashboard-page .storefront-phone-preview { min-width: 0; }
+  .dashboard-page .preview-phone { width: min(100%, 330px); }
+  .dashboard-page .modal-card { padding: 18px; max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .dashboard-page .modal-card footer { margin: 20px -18px -18px; padding: 14px 18px; }
+  .dashboard-page .modal-card footer > * { flex: 1; min-width: 0; }
   .cf-brand-compact img,
   .mobile-dashboard-bar .cf-brand-compact img {
     width: 40px;
@@ -138,4 +443,12 @@ textarea:focus-visible {
   .inventory-watch {
     padding: 18px;
   }
+}
+
+@media (max-width: 350px) {
+  .dashboard-page .metric-grid, .dashboard-page .page-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation-duration: 2s; }
 }

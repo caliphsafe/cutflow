@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarOff, Clock3, Mail, MessageSquareText, Plus, Save, Trash2 } from "lucide-react";
+import { CalendarOff, Clock3, LoaderCircle, Mail, MessageSquareText, Plus, RefreshCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const emptyBlock={startsAt:"",endsAt:"",reason:"",blockType:"personal"};
@@ -22,14 +22,39 @@ export function BookingPoliciesForm(){
   const[data,setData]=useState<any>(null);
   const[saving,setSaving]=useState(false);
   const[message,setMessage]=useState("");
+  const[loadError,setLoadError]=useState("");
   const[block,setBlock]=useState(emptyBlock);
   const smsAvailable = process.env.NEXT_PUBLIC_SMS_ENABLED === "true";
 
-  async function load(){const r=await fetch("/api/dashboard/policies");const p=await r.json();if(r.ok)setData(p)}
+  async function load(){
+    setLoadError("");
+    try {
+      const r=await fetch("/api/dashboard/policies");
+      const p=await r.json();
+      if(!r.ok) throw new Error(p.error||"Booking settings could not be loaded.");
+      setData(p);
+    } catch {setLoadError("Booking settings could not be loaded. Please try again.");}
+  }
   useEffect(()=>{load()},[]);
-  async function save(){setSaving(true);const r=await fetch("/api/dashboard/policies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policy:data.policy,notifications:data.notifications})});setMessage(r.ok?"Your booking settings were saved.":"Your settings could not be saved. Please try again.");setSaving(false)}
-  async function blockAction(action:string,item:any={}){setSaving(true);const r=await fetch("/api/dashboard/policies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,item,id:item.id})});const p=await r.json();if(r.ok){setData(p);setBlock(emptyBlock)}else setMessage(p.error||"Blocked time could not be updated.");setSaving(false)}
-  if(!data)return <div className="dashboard-card loading-card">Loading booking controls…</div>;
+  async function save(){
+    setSaving(true);setMessage("");
+    try {
+      const r=await fetch("/api/dashboard/policies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({policy:data.policy,notifications:data.notifications})});
+      const p=await r.json();
+      setMessage(r.ok?(p.demo?"Preview only. Changes are not saved.":"Booking settings saved."):"Your settings could not be saved. Please try again.");
+    } catch {setMessage("Your settings could not be saved. Please try again.");} finally {setSaving(false);}
+  }
+  async function blockAction(action:string,item:any={}){
+    setSaving(true);setMessage("");
+    try {
+      const r=await fetch("/api/dashboard/policies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,item,id:item.id})});
+      const p=await r.json();
+      if(r.ok && p.demo) setMessage("Preview only. Changes are not saved.");
+      else if(r.ok){setData(p);setBlock(emptyBlock);setMessage(action==="add_block"?"Blocked time added.":"Blocked time removed.");}
+      else setMessage(p.error||"Blocked time could not be updated.");
+    } catch {setMessage("Blocked time could not be updated. Please try again.");} finally {setSaving(false);}
+  }
+  if(!data)return loadError ? <div className="dashboard-card loading-card" role="alert"><span>{loadError}</span><button className="button secondary" onClick={load}><RefreshCcw/> Retry</button></div> : <div className="dashboard-card loading-card" role="status"><LoaderCircle className="spin"/> Loading booking settings…</div>;
   const policy=data.policy||{};
   const notifications=data.notifications||{};
   const setPolicy=(key:string,value:any)=>setData({...data,policy:{...policy,[key]:value}});
@@ -48,6 +73,6 @@ export function BookingPoliciesForm(){
         <div className={`communication-group ${smsAvailable ? "" : "unavailable"}`}><header><MessageSquareText/><div><b>Text messages</b><small>{smsAvailable ? "Optional" : "Coming soon for your account"}</small></div></header><div className="settings-toggle-list">{smsOptions.map(([key,label,copy])=><label key={key}><input type="checkbox" disabled={!smsAvailable} checked={smsAvailable && Boolean(notifications[key])} onChange={e=>setNotification(key,e.target.checked)}/><span><b>{label}</b><small>{smsAvailable ? copy : "This option will appear automatically when text messaging is available."}</small></span></label>)}</div></div>
       </div>
     </section>
-    <div className="sticky-save-bar"><span>{message}</span><button className="button" disabled={saving} onClick={save}><Save/>{saving?"Saving…":"Save booking settings"}</button></div>
+    <div className="sticky-save-bar"><span role="status" aria-live="polite">{message}</span><button className="button" disabled={saving} onClick={save}><Save/>{saving?"Saving…":"Save booking settings"}</button></div>
   </>;
 }
