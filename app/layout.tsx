@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { PwaRegistration } from "@/components/PwaRegistration";
 import "./globals.css";
 import "./cutflow-brand.css";
+import "./launch-audit.css";
 
 export const metadata: Metadata = {
   title: "Cutflow | The business behind the chair",

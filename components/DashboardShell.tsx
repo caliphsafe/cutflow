@@ -121,7 +121,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <main className="dashboard-main">
         <header className="mobile-dashboard-bar">
           <button className="icon-button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="cutflow-mobile-navigation"><Menu size={20} /></button>
-          <Logo compact />
+          <Logo compact theme="light" />
           <Link className="icon-button" href={bookingUrl} aria-label="Open booking page"><ExternalLink size={18} /></Link>
         </header>
         {children}

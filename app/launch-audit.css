@@ -1,0 +1,116 @@
+/* Launch audit fixes for shared dashboard surfaces. */
+
+.sidebar-bottom button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 11px;
+  color: #969da8;
+  background: transparent;
+  font-size: .7rem;
+  font-weight: 720;
+  text-align: left;
+}
+
+.sidebar-bottom button:hover {
+  color: #fff;
+  background: #22252a;
+}
+
+.sidebar-bottom button:focus-visible,
+.dashboard-nav a:focus-visible,
+.sidebar-bottom a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dashboard-page,
+.dashboard-card,
+.metric-card,
+.schedule-list > article,
+.schedule-client,
+.schedule-money,
+.quick-actions,
+.inventory-row {
+  min-width: 0;
+}
+
+.schedule-client b,
+.schedule-client span,
+.schedule-client small,
+.inventory-row b,
+.inventory-row small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.schedule-list > article {
+  isolation: isolate;
+}
+
+.schedule-list > article > time,
+.schedule-list > article > .avatar,
+.schedule-list > article > .schedule-client,
+.schedule-list > article > .schedule-money {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 980px) {
+  .dashboard-sidebar {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .sidebar-top {
+    padding-inline: 4px;
+  }
+
+  .shop-switcher {
+    margin-top: 20px;
+  }
+
+  .dashboard-nav,
+  .sidebar-bottom {
+    gap: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .cf-brand-compact img,
+  .mobile-dashboard-bar .cf-brand-compact img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  .mobile-dashboard-bar {
+    min-height: 58px;
+    padding-left: max(15px, env(safe-area-inset-left));
+    padding-right: max(15px, env(safe-area-inset-right));
+  }
+
+  .schedule-list > article:first-child {
+    padding-top: 30px;
+  }
+
+  .next-badge {
+    top: 7px;
+    right: 0;
+    left: auto;
+    width: max-content;
+    z-index: 2;
+  }
+
+  .schedule-card,
+  .revenue-card,
+  .client-intelligence,
+  .quick-actions,
+  .inventory-watch {
+    padding: 18px;
+  }
+}
