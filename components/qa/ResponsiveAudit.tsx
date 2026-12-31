@@ -209,7 +209,11 @@ function AuditRunner() {
         const doc = iframe.contentDocument;
         if (doc?.querySelector("[data-qa-ready]")) {
           await new Promise((resolve) => setTimeout(resolve, 350));
-          if (doc.querySelector("h1") && !doc.querySelector(".loading-card")) break;
+          const images = name === "storefront-populated" ? Array.from(doc.querySelectorAll<HTMLImageElement>(".storefront-inline-upload-grid img")) : [];
+          // Give the populated fixture's actual images time to finish rather
+          // than treating a pending request as a broken image.
+          const imagesReady = name !== "storefront-populated" || (images.length === 2 && images.every((image) => image.complete && image.naturalWidth > 0));
+          if (doc.querySelector("h1") && !doc.querySelector(".loading-card") && imagesReady) break;
         }
       }
       const result = measure(iframe, name, size);
