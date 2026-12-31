@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import DashboardPage from "@/app/dashboard/page";
+import LoginPage from "@/app/login/page";
+import SignupPage from "@/app/signup/page";
+import ForgotPasswordPage from "@/app/forgot-password/page";
+import ResetPasswordPage from "@/app/reset-password/page";
 import BookingsPage from "@/app/dashboard/bookings/page";
 import ClientsPage from "@/app/dashboard/clients/page";
 import ClientDetailPage from "@/app/dashboard/clients/[id]/page";
@@ -22,9 +26,10 @@ import { StorefrontIdentity } from "@/components/StorefrontIdentity";
 import { availability, bookings, customers, demoBarber, products, services, transactions } from "@/lib/demo-data";
 import { storefrontTheme } from "@/lib/storefront-theme";
 
-const screens = { overview: DashboardPage, bookings: BookingsPage, clients: ClientsPage, "client-detail": ClientDetailPage, payments: PaymentsPage, connections: ConnectionsPage, reports: ReportsPage, services: ServicesPage, products: ProductsPage, media: MediaPage, storefront: StorefrontPage, "storefront-populated": StorefrontPage, policies: PoliciesPage, settings: SettingsPage, subscription: SubscriptionPage, readiness: ReadinessPage };
+const screens = { overview: DashboardPage, bookings: BookingsPage, "bookings-date": BookingsPage, clients: ClientsPage, "client-detail": ClientDetailPage, payments: PaymentsPage, connections: ConnectionsPage, reports: ReportsPage, services: ServicesPage, products: ProductsPage, media: MediaPage, storefront: StorefrontPage, "storefront-populated": StorefrontPage, policies: PoliciesPage, settings: SettingsPage, subscription: SubscriptionPage, readiness: ReadinessPage };
 const widths = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920, 2560];
-const allScreens = [...Object.keys(screens), "public-storefront"];
+const authScreens = { login: LoginPage, signup: SignupPage, "forgot-password": ForgotPasswordPage, "reset-password": ResetPasswordPage };
+const allScreens = [...Object.keys(screens), "public-storefront", ...Object.keys(authScreens)];
 const fixtureProfile = { ...demoBarber, timezone: "America/New_York", depositCents: 1000, storefrontPublished: true, allowOnlineBalancePayment: true, allowCashPayment: true, profileImageUrl: "", coverImageUrl: "", shopImageUrl: "", logoImageUrl: "", galleryImageUrls: [] };
 const policyFixture = { policy: { minimum_notice_minutes: 120, max_advance_days: 60, cancellation_window_hours: 24, reschedule_window_hours: 12, max_reschedules: 2, same_day_booking: true, customer_cancellation_enabled: true, customer_reschedule_enabled: true, retain_late_cancellation_deposit: true, retain_no_show_deposit: true, policy_text: "Your deposit reserves the appointment and is applied to your total." }, notifications: { customer_confirmation_email: true, reminder_24h_email: true, barber_new_booking_email: true }, blocks: [{ id: "fixture-block", reason: "Personal time", starts_at: "2027-01-12T15:00:00Z", ends_at: "2027-01-12T17:00:00Z" }], demo: true };
 
@@ -58,7 +63,12 @@ function FixtureFrame({ screen, accent }: { screen: string; accent: string }) {
     setMounted(true);
     return () => { window.fetch = original; window.removeEventListener("error", recordError); window.removeEventListener("unhandledrejection", recordError); };
   }, [accent, screen]);
+  useEffect(() => {
+    if (mounted && screen === "bookings-date") document.querySelector<HTMLButtonElement>(".date-actions .button")?.click();
+  }, [mounted, screen]);
   if (!mounted) return <p>Loading synthetic fixture...</p>;
+  const AuthScreen = authScreens[screen as keyof typeof authScreens];
+  if (AuthScreen) return <div data-qa-ready="true"><AuthScreen/></div>;
   if (screen === "public-storefront") return <div data-qa-ready="true"><main className="storefront-site booking-first-storefront" style={storefrontTheme(accent)}><nav className="storefront-nav"><a className="storefront-wordmark" href="#booking"><span>{fixtureProfile.shopName}</span></a><div><a href="#visit">Visit</a><a className="button small" href="#booking">Book now</a></div></nav><div className="storefront-content"><StorefrontIdentity barber={fixtureProfile}/><section id="booking" className="storefront-booking"><BookingWizard embedded preview barber={{ ...fixtureProfile, accent }} serviceItems={services} productItems={products}/></section><section id="visit" className="storefront-visit"><div><h2>{fixtureProfile.displayName}</h2><p>{fixtureProfile.bio}</p><address>{fixtureProfile.address}, {fixtureProfile.city}</address><div className="storefront-contact"><a href={`tel:${fixtureProfile.phone}`}>{fixtureProfile.phone}</a><a href={`mailto:${fixtureProfile.email}`}>Email the shop</a></div></div></section></div></main></div>;
   const Screen = screens[screen as keyof typeof screens] || PoliciesPage;
   return <div data-qa-ready="true"><DashboardShell><Screen /></DashboardShell></div>;
@@ -80,6 +90,69 @@ function measure(frame: HTMLIFrameElement, screen: string, width: number): Audit
     const rect = card.getBoundingClientRect();
     if (rect.right > width + 2 || rect.left < -2) issues.push(`Card outside viewport: ${card.className}`);
   }
+  const page = doc.querySelector<HTMLElement>(".dashboard-page");
+  const main = doc.querySelector<HTMLElement>(".dashboard-main");
+  const sidebar = doc.querySelector<HTMLElement>(".dashboard-sidebar");
+  if (page && main && Math.abs(page.getBoundingClientRect().left - main.getBoundingClientRect().left) > 3) issues.push("Dashboard content has an unintended left gutter");
+  if (page && sidebar && view.getComputedStyle(sidebar).position === "fixed" && sidebar.getBoundingClientRect().right > 0 && width > 980) {
+    const left = page.getBoundingClientRect().left + parseFloat(view.getComputedStyle(page).paddingLeft);
+    if (left - sidebar.getBoundingClientRect().right > 48) issues.push("Excess gap between sidebar and content");
+  }
+  if (screen in authScreens) {
+    const back = doc.querySelector<HTMLAnchorElement>(".auth-home");
+    const rect = back?.getBoundingClientRect();
+    if (!back || !rect || rect.height < 43.5 || !back.classList.contains("button") || !["/", "/login"].includes(back.getAttribute("href") || "")) issues.push("Authentication back navigation is not a 44px button link");
+  }
+  if (screen === "bookings" || screen === "bookings-date") {
+    const stepper = doc.querySelector<HTMLElement>(".date-stepper");
+    const actions = doc.querySelector<HTMLElement>(".date-actions");
+    const date = doc.querySelector<HTMLElement>(".schedule-date");
+    if (!stepper || !actions || !date) issues.push("Schedule controls missing");
+    else {
+      if (screen === "bookings-date" && !actions.textContent?.includes("All upcoming")) issues.push("Active schedule fixture did not select a date");
+      if (date.scrollWidth > date.clientWidth + 3 || view.getComputedStyle(date).textAlign !== "center") issues.push("Schedule date clipped or not centered");
+      for (const button of Array.from(doc.querySelectorAll<HTMLElement>(".date-stepper button, .date-actions button"))) {
+        const r = button.getBoundingClientRect();
+        if (r.width < 43.5 || r.height < 43.5) issues.push("Schedule button below 44px");
+      }
+    }
+  }
+  if (screen === "clients" || screen === "payments") {
+    const table = doc.querySelector<HTMLElement>(screen === "clients" ? ".client-table" : ".transaction-table");
+    const records = Array.from(doc.querySelectorAll<HTMLElement>(".responsive-record"));
+    if (!table || !records.length) issues.push("Populated records missing");
+    else {
+      if (table.scrollWidth > table.clientWidth + 3) issues.push("Client or transaction table forces horizontal scroll");
+      for (const record of records) {
+        if (record.scrollWidth > record.clientWidth + 3) issues.push("Record content overflows");
+        const labels = Array.from(record.querySelectorAll<HTMLElement>(".record-label"));
+        if (labels.length !== (screen === "clients" ? 4 : 6)) issues.push("Record field labels missing");
+        if (width <= 1200 && labels.some((label) => view.getComputedStyle(label).display === "none")) issues.push("Mobile record fields are not labeled");
+        if (width <= 1200 && !record.querySelector(".record-identity")) issues.push("Mobile record identity missing");
+      }
+    }
+    const toolbar = doc.querySelector<HTMLElement>(".table-toolbar");
+    const search = toolbar?.querySelector<HTMLElement>(".search-field");
+    const filter = toolbar?.querySelector<HTMLElement>(".transaction-filter");
+    if (toolbar && search && filter && width <= 760) {
+      const a = search.getBoundingClientRect(), b = filter.getBoundingClientRect();
+      if (b.top < a.bottom || Math.min(a.width, b.width) < toolbar.clientWidth - 28) issues.push("Mobile search or filter collapsed or not stacked");
+    }
+  }
+  if (screen === "media" && width <= 980) {
+    const text = doc.querySelector<HTMLElement>(".media-next-card > div:first-child");
+    const actions = doc.querySelector<HTMLElement>(".media-next-actions");
+    if (text && actions && actions.getBoundingClientRect().top - text.getBoundingClientRect().bottom > 26) issues.push("Unused vertical space above photo actions");
+  }
+  for (const badge of Array.from(doc.querySelectorAll<HTMLElement>(".dashboard-page .repeat-pill, .dashboard-page .smart-match-pill, .dashboard-page .status-pill, .dashboard-page .stock-pill, .dashboard-page .positive-pill, .dashboard-page .next-badge, .dashboard-page .method-chip-row > span"))) {
+    if (!badge.getBoundingClientRect().width) continue;
+    if (view.getComputedStyle(badge).textAlign !== "center" || badge.scrollWidth > badge.clientWidth + 3) issues.push("Badge text not centered or overflows");
+  }
+  for (const icon of Array.from(doc.querySelectorAll<HTMLElement>(".section-leading-icon, .settings-card > header > span:not(.help-tip-wrap), .media-section > header > div > span:not(.help-tip-wrap), .product-intelligence-banner > .help-tip-wrap, .storefront-editor > header > .help-tip-wrap"))) {
+    const container = icon.getBoundingClientRect();
+    const svg = icon.querySelector("svg")?.getBoundingClientRect();
+    if (svg && (container.width < 43.5 || container.height < 43.5 || svg.width > container.width - 4 || svg.height > container.height - 4)) issues.push("Header icon or help control is compressed");
+  }
   if (screen === "policies") {
     const card = doc.querySelector<HTMLElement>(".policy-card");
     if (!card || parseFloat(view.getComputedStyle(card).paddingLeft) < 14) issues.push("Policy card has missing padding");
@@ -95,7 +168,7 @@ function measure(frame: HTMLIFrameElement, screen: string, width: number): Audit
       if (screen === "storefront-populated" && uploads.some((upload) => !upload.querySelector<HTMLImageElement>("img")?.naturalWidth)) issues.push("Uploaded image did not render");
     }
   }
-  for (const element of Array.from(doc.querySelectorAll<HTMLElement>(".policy-card, .form-grid, .storefront-inline-upload-grid, .media-uploader, .page-header"))) {
+  for (const element of Array.from(doc.querySelectorAll<HTMLElement>(".policy-card, .form-grid, .storefront-inline-upload-grid, .media-uploader, .page-header, .booking-toolbar, .date-navigator, .toolbar-filters, .table-toolbar, .responsive-record, .product-intelligence-banner, .media-next-card, .storefront-editor > header"))) {
     if (element.clientWidth && element.scrollWidth > element.clientWidth + 3 && !["auto", "scroll"].includes(view.getComputedStyle(element).overflowX)) issues.push(`Internal overflow: ${element.className}`);
   }
   if (width <= 760) {

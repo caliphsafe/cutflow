@@ -138,7 +138,7 @@ export default function StorefrontPage() {
 
     <section className="storefront-editor-layout">
       <article className="dashboard-card storefront-editor">
-        <header><span><Store/></span><div><p className="eyebrow">PAGE IDENTITY</p><h2>Build a recognizable customer experience.</h2></div><HelpTip text="These fields control the public booking page. Photos are managed separately so images can be replaced without changing the written content."/></header>
+        <header><span className="section-leading-icon"><Store aria-hidden="true"/></span><div><p className="eyebrow">PAGE IDENTITY</p><h2>Build a recognizable customer experience.</h2></div><HelpTip text="These fields control the public booking page. Photos are managed separately so images can be replaced without changing the written content."/></header>
         <div className="form-grid two">
           <label><span>Barber display name</span><input value={data.displayName} onChange={(event) => setData({ ...data, displayName: event.target.value })}/></label>
           <label><span>Shop or studio name</span><input value={data.shopName} onChange={(event) => setData({ ...data, shopName: event.target.value })}/></label>

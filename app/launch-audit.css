@@ -452,3 +452,307 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .spin { animation-duration: 2s; }
 }
+
+/* Dec 31 responsive follow-up: content stays anchored to the sidebar, while
+   record layouts switch to labeled vertical records rather than scroll tables. */
+.dashboard-page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.auth-card-panel { padding-top: 92px; }
+.auth-card-panel .auth-home {
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 8px;
+  line-height: 1.25;
+  font-size: .82rem;
+}
+.auth-home svg { width: 17px; height: 17px; }
+.auth-home:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Keep date navigation and date-mode actions independent. */
+.dashboard-page .booking-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+}
+.date-navigator {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.date-navigator > .date-stepper {
+  display: grid;
+  flex: 1 1 250px;
+  min-width: 0;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.date-stepper .icon-button { width: 44px; height: 44px; }
+.date-stepper .schedule-date {
+  min-width: 0;
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.date-navigator > .date-actions {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.date-actions .button { min-height: 44px; padding: 8px 12px; text-align: center; }
+.booking-toolbar .toolbar-filters {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .65fr);
+  gap: 8px;
+}
+.dashboard-page .table-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 230px);
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+}
+.dashboard-page .table-toolbar .search-field {
+  flex: none;
+  width: 100%;
+  max-width: none;
+}
+.dashboard-page :is(.table-toolbar, .booking-toolbar) :is(.search-field, .select-field, .transaction-filter) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+}
+.dashboard-page :is(.table-toolbar, .booking-toolbar) :is(.search-field, .select-field, .transaction-filter) > svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.dashboard-page :is(.table-toolbar, .booking-toolbar) :is(input, select) {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+}
+
+/* One set of data and actions for all widths. Visible field labels on narrow
+   screens replace the desktop column headings; no data is hidden. */
+.responsive-record > *,
+.responsive-record .record-identity > span,
+.responsive-record .record-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.responsive-record .record-label {
+  display: none;
+}
+.responsive-record .record-value {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 3px;
+  line-height: 1.4;
+}
+.responsive-record .record-identity {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.responsive-record .record-identity small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.responsive-record .record-identity b,
+.responsive-record .record-value b { font-size: .82rem; line-height: 1.35; }
+.responsive-record .record-value small,
+.responsive-record .record-identity small { font-size: .7rem; color: #626a74; }
+.responsive-record .record-value { font-size: .8rem; }
+.dashboard-page :is(.client-table, .transaction-table) > header,
+.dashboard-page :is(.client-row, .transaction-row) {
+  min-width: 0;
+}
+.dashboard-page :is(.client-table, .transaction-table) { overflow: hidden; }
+.client-table > header, .client-row {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, .4fr) minmax(0, 1fr) minmax(0, .7fr) 22px;
+}
+.transaction-table > header, .transaction-row {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .75fr) minmax(0, .55fr) minmax(0, .4fr) minmax(0, .7fr) minmax(0, .55fr) minmax(0, .6fr);
+}
+.client-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.record-arrow { width: 20px; height: 20px; }
+
+/* Shared badge geometry: no shrinking into an off-center tall pill. */
+.dashboard-page :is(.repeat-pill, .status-pill, .smart-match-pill, .stock-pill, .positive-pill, .next-badge, .method-chip-row > span) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dashboard-page .repeat-pill { min-height: 28px; margin: 0; padding: 7px 11px; font-size: .72rem; }
+.dashboard-page .saved-request-card > header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.saved-request-card > header > div { flex: 1 1 175px; min-width: 0; }
+.dashboard-page .smart-match-pill { min-height: 28px; margin: 0; padding: 7px 10px; font-size: .7rem; }
+
+/* Keep decorative icon tiles separate from interactive help buttons. */
+.dashboard-page .help-tip-wrap { flex: 0 0 auto; min-width: 0; }
+.dashboard-page .help-tip-trigger { flex: 0 0 auto; }
+.dashboard-page :is(.section-leading-icon, .settings-card > header > span:not(.help-tip-wrap), .media-section > header > div > span:not(.help-tip-wrap), .service-admin-intro > span:not(.help-tip-wrap), .payment-flow-banner > div > span:not(.help-tip-wrap), .media-guide-card > span:not(.help-tip-wrap)) {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.dashboard-page :is(.section-leading-icon, .settings-card > header > span:not(.help-tip-wrap), .media-section > header > div > span:not(.help-tip-wrap), .service-admin-intro > span:not(.help-tip-wrap), .payment-flow-banner > div > span:not(.help-tip-wrap), .media-guide-card > span:not(.help-tip-wrap)) > svg {
+  width: 21px;
+  height: 21px;
+}
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > div { flex: 1 1 auto; min-width: 0; }
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > .help-tip-wrap,
+.dashboard-page .product-intelligence-banner > .help-tip-wrap {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  background: transparent;
+}
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > .help-tip-wrap .help-tip-trigger,
+.dashboard-page .product-intelligence-banner > .help-tip-wrap .help-tip-trigger {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.72);
+}
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > .help-tip-wrap .help-tip-trigger svg,
+.dashboard-page .product-intelligence-banner > .help-tip-wrap .help-tip-trigger svg { width: 20px; height: 20px; }
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > .help-tip-wrap .help-tip-popover,
+.dashboard-page .product-intelligence-banner > .help-tip-wrap .help-tip-popover {
+  right: 0;
+  left: auto;
+  transform: none;
+  width: min(260px, 70vw);
+}
+.dashboard-page :is(.storefront-editor, .settings-card, .media-section) > header > .help-tip-wrap .help-tip-popover:after,
+.dashboard-page .product-intelligence-banner > .help-tip-wrap .help-tip-popover:after { left: auto; right: 16px; transform: none; }
+
+.dashboard-page .product-intelligence-banner {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 12px;
+}
+.product-intelligence-banner > svg { box-sizing: border-box; width: 44px; height: 44px; padding: 11px; }
+.product-intelligence-banner > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* The optional photo card should size to content, never to a vertical flex basis. */
+.dashboard-page .media-next-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: var(--dashboard-card-inset);
+}
+.media-next-card > div:first-child { flex: none; min-width: 0; }
+.media-next-card .media-next-actions { min-width: 0; gap: 8px; }
+.media-next-actions .button { min-height: 44px; text-align: center; }
+
+@media (max-width: 1200px) {
+  .dashboard-page :is(.client-table, .transaction-table) {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .dashboard-page :is(.client-table, .transaction-table) > header { display: none; }
+  .dashboard-page :is(.client-table, .transaction-table) { display: grid; gap: 12px; }
+  .dashboard-page :is(.client-row, .transaction-row) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,.78);
+    border-radius: 17px;
+    background: var(--card);
+    box-shadow: var(--soft-shadow);
+  }
+  .responsive-record > .record-identity { margin-bottom: 12px; }
+  .client-row > .record-identity { padding-right: 28px; }
+  .responsive-record > .record-identity b { font-size: 1rem; }
+  .dashboard-page .responsive-record > .record-field {
+    display: grid;
+    grid-template-columns: minmax(78px, .85fr) minmax(0, 1.15fr);
+    gap: 12px;
+    align-items: start;
+    padding: 10px 0;
+    border-top: 1px solid var(--soft-line);
+  }
+  .responsive-record .record-label { display: block; font-size: .78rem; font-weight: 650; color: #616974; line-height: 1.4; }
+  .responsive-record .record-value { font-size: .85rem; }
+  .responsive-record .record-value b { font-size: .85rem; }
+  .responsive-record > .record-field:last-of-type { padding-bottom: 0; }
+  .client-row > .record-arrow { position: absolute; top: 20px; right: 16px; }
+}
+@media (max-width: 980px) {
+  .dashboard-page .product-intelligence-banner { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .product-intelligence-banner > svg { grid-column: 1; grid-row: 1; align-self: start; }
+  .product-intelligence-banner > div { grid-column: 2; grid-row: 1; }
+  .product-intelligence-banner > .smart-match-pill { grid-column: 2; grid-row: 2; justify-self: start; }
+  .product-intelligence-banner > .help-tip-wrap { grid-column: 3; grid-row: 1; align-self: start; }
+  .dashboard-page .media-next-card { grid-template-columns: minmax(0, 1fr); }
+  .media-next-card .media-next-actions { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .dashboard-page .booking-toolbar { align-items: stretch; }
+  .dashboard-page .booking-toolbar .date-navigator { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .date-navigator > .date-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .date-actions .button:only-child { grid-column: 1 / -1; }
+  .booking-toolbar .toolbar-filters { grid-template-columns: minmax(0, 1fr); flex: none; }
+  .dashboard-page .table-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-page .media-next-card { gap: 16px; }
+  .media-next-card .media-next-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .dashboard-page .media-next-actions .button { width: 100%; }
+  .dashboard-page .media-section > header { flex-wrap: wrap; }
+  .dashboard-page .media-section > header > .button { width: 100%; }
+  .dashboard-page .media-section > header > div:has(+ .help-tip-wrap) { flex: 1 1 0; }
+  .dashboard-page .storefront-editor > header { align-items: start; gap: 10px; }
+}

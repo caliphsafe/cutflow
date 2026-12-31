@@ -56,4 +56,16 @@ assert.ok(!editor.includes('className="storefront-media-bridge storefront-identi
 assert.match(themeCss, /@media \(max-width: 760px\)[\s\S]*?\.storefront-identity-media > \.storefront-inline-upload-grid\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/, "Storefront uploads must stack at mobile widths");
 assert.match(dashboardCss, /\.dashboard-page\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/, "Dashboard pages need a shrink-safe content track");
 
+const responsiveClasses = ["responsive-record", "record-label", "record-field", "date-stepper", "date-actions", "smart-match-pill", "section-leading-icon", "media-next-card"];
+for (const className of responsiveClasses) {
+  let defined = false;
+  dashboard.walkRules((rule) => { if (rule.selector.includes(`.${className}`)) defined = true; });
+  assert.ok(defined, `Missing responsive UI styling for .${className}`);
+}
+for (const route of ["login", "signup", "forgot-password", "reset-password"]) {
+  assert.match(await read(`app/${route}/page.tsx`), /className="button secondary auth-home"/, `Missing button-style back navigation on /${route}`);
+}
+assert.ok(!globalsCss.includes(".storefront-editor>header>span{"), "Storefront icon styles must not target help wrappers");
+assert.ok(!globalsCss.includes(".product-intelligence-banner>span{"), "Smart match badge must not style help wrappers");
+
 console.log(`UI contract checks passed: ${accents.size} accent colors, themed foreground pairing, policy styles, and mobile uploader layout.`);

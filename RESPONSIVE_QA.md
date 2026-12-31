@@ -22,3 +22,19 @@ December 30, 2026. Follow-up to the launch audit; this is not a full production 
 Coverage: overview, bookings, clients, client detail, payments, connections, reports, services, products, media, storefront, policies, settings, subscription, readiness and a public storefront fixture. The current regression gates validate specific geometry and contrast contracts, not every button or all populated/error states. Before/after baseline consists of reported screenshots and source-level findings; exact matching before screenshots were not captured.
 No changes to payment model, live records, database, authentication, availability, payment-provider activation or subscription rules. No package-lock change in the branch.
 No defensible weighted 95/100 readiness score can be declared without independently verified authenticated onboarding, real uploads/publish, payment sandbox and permission-boundary tests, appointment management, physical iOS/Android, broader keyboard/screen-reader and WCAG testing, and measured performance. Keep this work in preview until those gates are completed and production publication is authorized.
+
+
+## December 31 focused responsive follow-up
+
+User-reported evidence: screenshots 1–7 plus Smart match badge and extra-wide sidebar gap. Scope is this targeted correction, not a renewed production certification.
+
+- Auth: back navigation uses the shared button appearance and 44px target across sign-in, signup and recovery. It remains a real link for correct navigation semantics.
+- Bookings: split date arrows/current date and date-mode buttons into independent rows on mobile, with 44px controls and full-width search/status filtering.
+- Clients and transactions: replaced desktop-width mobile scrollers with individual labeled vertical records at 1200px and below. Search/filter stack at 760px and below. All original fields, detail links, data and export behavior remain intact.
+- Shared badges: centered wrapping, non-shrinking status, client memory, Smart match and other badges. The product banner has its own badge selector instead of styling the help wrapper.
+- Media: removed the column-axis flex basis causing the empty space above the photo actions.
+- Shared header icons: allocated 44px tiles and distinct 44px help controls for storefront, media, settings and product guidance while preserving the existing icons, tooltips and branding.
+- Removed the dashboard's centered maximum-width container, aligning its content to the sidebar at wide desktop sizes.
+- Expanded the browser fixture to verify the selected-date schedule, 4 auth screens, internal record overflow and visible mobile labels, search/filter stacking, media action gap, badges, icon geometry, and desktop gutter across all 13 standard widths. Test results will be recorded after preview verification.
+
+No changes to booking/transaction data or payment rules, authentication behavior, or database contracts. Production stays unchanged absent explicit authorization.
